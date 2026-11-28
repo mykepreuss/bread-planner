@@ -155,8 +155,8 @@ test('its schedule is Tartine Country Bread’s, step for step, with its own ini
           ],
           name,
         );
-        near(added[0].grams, 25, `${name}: salt`);
-        near(added[1].grams, 50, `${name}: water`);
+        near(added[0].grams!, 25, `${name}: salt`);
+        near(added[1].grams!, 50, `${name}: water`);
       }
   // Other loaf counts give the same steps and times; their notes scale with the batch.
   for (const count of [1, 3, 5])

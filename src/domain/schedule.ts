@@ -1,7 +1,7 @@
 import { formula, type Formula, type Weighed } from './formula.ts';
 import { HOUSE, TARTINE, COOLING } from './methods.ts';
-import { FLOUR_NAMES, inSentence, type Recipe, type Settings } from './recipes.ts';
-import { addInLines, addInNote, prepNote } from './addins.ts';
+import { FLOUR_NAMES, type Recipe, type Settings } from './recipes.ts';
+import { addInLines, addInNote, addInTicks, prepNote, prepTicks } from './addins.ts';
 import { dateString } from './text.ts';
 
 /** What a step is. Saved checklists use its id, which this file keeps exactly as before. */
@@ -32,9 +32,12 @@ export type Phase = 'room' | 'cold' | 'oven';
 /**
  * Something that goes into the dough at a mixing step, ticked off on its own so none is left out. A saved bake keeps
  * the `id`: `mix:salt` with one mixing bowl, and `mix:1:salt`, `mix:2:salt` and so on with several, each with its
- * `bowl` number.
+ * `bowl` number. It is weighed in `grams`, or for an add-in the book measures by volume, such as olives, has the
+ * book's `measure`, such as "3 cups".
  */
-export type Addition = { id: string; name: string; grams: number; bowl?: number };
+export type Addition = { id: string; name: string; bowl?: number } & (
+  { grams: number; measure?: undefined } | { measure: string; grams?: undefined }
+);
 
 /**
  * A step and the facts about it:
@@ -146,8 +149,6 @@ export function mixingBowls(count: number, perMix: number) {
     ? Math.max(1, Math.ceil(count / perMix))
     : 1;
 }
-/** A stage's weights for one of `bowls` equal bowls. */
-const perBowl = (stage: Weighed[], bowls: number): Weighed[] => stage.map(([name, g]) => [name, g / bowls]);
 /** "both bowls" or "all 3 bowls". */
 const allBowls = (bowls: number) => (bowls === 2 ? 'both bowls' : `all ${bowls} bowls`);
 
@@ -182,13 +183,9 @@ export function coldProofText(recipe: Recipe) {
     whole = Math.floor(hours);
   return `about ${hours - whole === 0.5 ? `${whole}½` : Math.round(hours * 10) / 10} hours`;
 }
-const listed = (rows: [string, number][]) =>
-  rows.map(([name, n]) => `${inSentence(name)} (${Math.round(n * 10) / 10} g)`).join(', ');
 
-/** The leaven step's note: the scaled build, and what is kept or still needed. */
+/** The leaven step's note: how to mix the build its tick-offs list, and what is kept or still needed. */
 function leavenNote(recipe: Recipe, r: Formula, bowls: number) {
-  const [starter, flour, wheat, water] = r.madeParts,
-    buildFlour = inSentence(FLOUR_NAMES[recipe.buildFlour]);
   const keep =
     r.reserve > 0
       ? ` You use ${gram(r.used)} in the dough and keep ${gram(r.reserve)}.`
@@ -196,9 +193,30 @@ function leavenNote(recipe: Recipe, r: Formula, bowls: number) {
         ? ` This makes ${gram(r.shortfall)} less than the ${gram(r.used)} the dough needs; increase the build.`
         : ` All ${gram(r.used)} goes into the dough.`;
   const split = bowls > 1 && r.used > 0 ? ` Each of the ${bowls} bowls gets ${gram(r.used / bowls)}.` : '';
-  return recipe.method === 'tartine'
-    ? `Mix ${gram(starter)} (about 1 tbsp) of mature starter with ${gram(water)} water, then add ${gram(flour)} ${buildFlour} and ${gram(wheat)} whole-wheat flour. Cover at room temperature.${keep}${split}`
-    : `Mix ${gram(starter)} mature starter, ${gram(flour)} ${buildFlour}, ${gram(wheat)} whole-wheat flour and ${gram(water)} water. Keep it separate from the autolyse and cover.${keep}${split}`;
+  const how = !r.madeParts.some((g) => g > 0)
+    ? ''
+    : recipe.method === 'tartine'
+      ? 'Stir the starter into the water, then add the flours. Cover at room temperature.'
+      : 'Mix these. Keep it separate from the autolyse and cover.';
+  return `${how}${keep}${split}`.trim();
+}
+
+/**
+ * The leaven build as tick-offs, made once whatever the number of bowls, in the order it goes in: a Tartine build
+ * disperses the starter in the water before the flours. Michael's request on November 28, 2026: the build and the
+ * autolyse list their ingredients like the final mix. The ids are fixed, so a recipe whose build flour is whole wheat
+ * still has one tick-off per part.
+ */
+function leavenAdditions(recipe: Recipe, r: Formula): Addition[] {
+  const [starter, flour, wheat, water] = r.madeParts;
+  const parts: [string, string, number][] = [
+    ['starter', 'Mature starter', starter],
+    ['build-flour', FLOUR_NAMES[recipe.buildFlour], flour],
+    ['wheat', FLOUR_NAMES.wheat, wheat],
+    ['water', 'Water', water],
+  ];
+  if (recipe.method === 'tartine') parts.splice(1, 0, parts.pop()!);
+  return parts.filter(([, , grams]) => grams > 0).map(([key, name, grams]) => ({ id: `leaven:${key}`, name, grams }));
 }
 
 /** House turns: the first three are vigorous double rounds that build gluten early; the rest are a single round. */
@@ -244,7 +262,16 @@ export function schedule(input: PlanInput): Step[] {
     if (prep) {
       const start = turnAt - prep.minutesBefore,
         next = Math.min(...rows.map((r) => r.offset).filter((offset) => offset > start));
-      push('toast', 'prep', prep.title, start, next - start, prepNote(prep, r.flour));
+      push(
+        'toast',
+        'prep',
+        prep.title,
+        start,
+        next - start,
+        prepNote(prep, r.flour),
+        undefined,
+        prepTicks(prep, r.flour),
+      );
     }
     push(
       'addins',
@@ -254,7 +281,7 @@ export function schedule(input: PlanInput): Step[] {
       0,
       addInNote(recipe.addIns, addInLines(recipe.addIns, settings, recipe.defaults, r.flour)),
       undefined,
-      additionsFor('addins', r.addIns, 1),
+      addInTicks(recipe.addIns, settings, recipe.defaults, r.flour),
     );
   };
   let firstBake: number, preheat: number, covered: number, uncovered: number, warmup: number;
@@ -263,15 +290,25 @@ export function schedule(input: PlanInput): Step[] {
       initial = recipe.initialMix ?? TARTINE_MIX,
       own = recipe.autolyse,
       rest = settings.autolyse,
-      split = (note: string) =>
-        bowls > 1 ? `Split this mix between ${bowls} bowls, with an equal share of everything in each. ${note}` : note;
-    push('leaven', 'leaven', 'Make leaven', 0, t.leaven, leavenNote(recipe, r, bowls), LEAVEN_CUE);
+      split = (note: string) => (bowls > 1 ? `Mix each of the ${bowls} bowls this way. ${note}` : note),
+      // The first mix's tick-offs: each bowl's flours and first water, and the leaven when it goes in now.
+      first = additionsFor('autolyse', r.initial, bowls);
+    push(
+      'leaven',
+      'leaven',
+      'Make leaven',
+      0,
+      t.leaven,
+      leavenNote(recipe, r, bowls),
+      LEAVEN_CUE,
+      leavenAdditions(recipe, r),
+    );
     let at = t.leaven;
     // A recipe with its own autolyse rests the flour and water until the leaven is ready, then adds the leaven with the
     // salt (decision 16). The book's method mixes the leaven in first and rests before the salt.
-    if (own) push('autolyse', 'autolyse', 'Start autolyse', at - rest, rest, split(own.note));
+    if (own) push('autolyse', 'autolyse', 'Start autolyse', at - rest, rest, split(own.note), undefined, first);
     else {
-      push('autolyse', 'autolyse', 'Mix dough and rest', at, rest, split(initial.note));
+      push('autolyse', 'autolyse', 'Mix dough and rest', at, rest, split(initial.note), undefined, first);
       at += rest;
     }
     const added = own ? 'leaven, salt and reserved water' : 'salt and reserved water';
@@ -394,16 +431,26 @@ export function schedule(input: PlanInput): Step[] {
       h.feed,
       'Keep an established starter on its regular feeding routine.',
     );
-    push('leaven', 'leaven', 'Start leaven', 0, h.leaven, leavenNote(recipe, r, bowls), LEAVEN_CUE);
+    push(
+      'leaven',
+      'leaven',
+      'Start leaven',
+      0,
+      h.leaven,
+      leavenNote(recipe, r, bowls),
+      LEAVEN_CUE,
+      leavenAdditions(recipe, r),
+    );
+    // The tick-offs list each bowl's flours and first water, as the final mix lists what it adds.
     push(
       'autolyse',
       'autolyse',
       'Start autolyse',
       h.leaven - settings.autolyse,
       settings.autolyse,
-      bowls > 1
-        ? `In each of ${bowls} bowls, mix ${listed(perBowl(r.initial, bowls))}. Cover. Keep the remaining ingredients for the final mix.`
-        : `Mix ${listed(r.initial)}. Cover. Keep the remaining ingredients for the final mix.`,
+      `${bowls > 1 ? `In each of ${bowls} bowls, mix these` : 'Mix these'}. Cover. Keep the remaining ingredients for the final mix.`,
+      undefined,
+      additionsFor('autolyse', r.initial, bowls),
     );
     let at = h.leaven;
     const added = additionsFor('mix', r.final, bowls);

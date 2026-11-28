@@ -7,9 +7,11 @@
 
 /**
  * One add-in, as the book lists it for the recipe's default batch: `before` the amount, the amount with its unit, and
- * `what` after it, as in "3 cups pitted olives, coarsely chopped" or "Grated zest of 1 lemon".
+ * `what` after it, as in "3 cups pitted olives, coarsely chopped" or "Grated zest of 1 lemon". `name` labels its
+ * tick-off at the add-in step, beside the amount, such as "Grated lemon zest" beside "1 lemon".
  */
 export type MeasuredAddIn = {
+  name: string;
   before?: string;
   amount: number;
   unit: [one: string, many: string];
@@ -28,10 +30,16 @@ export const isWeighed = (item: AddIn): item is WeighedAddIn => 'percent' in ite
 /**
  * Cooking the add-ins need before they go in, such as toasting seeds or cooking porridge: a step with id `toast` (kept
  * for every recipe, as Sesame's saved checklists use it) and kind `prep` that starts `minutesBefore` minutes (more than
- * 0) ahead of the add-in step, so they are ready and cool by then. Added for Sesame on November 22, 2026. In the note,
- * `{g:25}` becomes the grams of 25% of the dough's flour, so Oat Porridge's oats and water scale with the batch.
+ * 0) ahead of the add-in step, so they are ready and cool by then. Added for Sesame on November 22, 2026. `items` are
+ * ticked off at the step, each weighed as a share of the dough's flour, so Oat Porridge's oats and water scale with
+ * the batch. In the note, `{g:25}` becomes the grams of 25% of the dough's flour.
  */
-export type Prep = { title: string; note: string; minutesBefore: number };
+export type Prep = {
+  title: string;
+  note: string;
+  minutesBefore: number;
+  items?: { name: string; percent: number; optional?: boolean }[];
+};
 
 /**
  * A recipe's add-ins and the step that works them in, right after Turn `afterTurn` (Turn 1 when not given), with any
@@ -50,16 +58,17 @@ export function quarters(n: number) {
 
 const grams = (n: number) => `${Math.round(n * 10) / 10} g`;
 
+/** A measured add-in's amount with its unit at `scale` times the book's batch, as in "3 cups" or "1½ lemons". */
+export function measureOf(item: MeasuredAddIn, scale: number) {
+  const n = item.amount * scale;
+  return `${quarters(n)} ${Math.max(1, Math.round(n * 4)) <= 4 ? item.unit[0] : item.unit[1]}`;
+}
+
 /** One add-in's line at `scale` times the book's batch, or for a weighed one, for `flour` grams of flour. */
 export function addInLine(item: AddIn, scale: number, flour = 0) {
-  if (isWeighed(item)) {
-    const line = `${grams((flour * item.percent) / 100)} ${item.what}`;
-    return item.optional ? `${line} (optional)` : line;
-  }
-  const n = item.amount * scale,
-    amount = quarters(n),
-    unit = Math.max(1, Math.round(n * 4)) <= 4 ? item.unit[0] : item.unit[1];
-  const line = [item.before, `${amount} ${unit}`, item.what].filter(Boolean).join(' ');
+  const line = isWeighed(item)
+    ? `${grams((flour * item.percent) / 100)} ${item.what}`
+    : [item.before, measureOf(item, scale), item.what].filter(Boolean).join(' ');
   return item.optional ? `${line} (optional)` : line;
 }
 
@@ -73,8 +82,44 @@ export function addInLines(
   book: { count: number; loafFlour: number },
   flour = 0,
 ) {
-  const scale = (dough.count * dough.loafFlour) / (book.count * book.loafFlour);
-  return addIns.items.map((item) => addInLine(item, scale, flour));
+  return addIns.items.map((item) => addInLine(item, addInScale(dough, book), flour));
+}
+
+/** How many times the book's batch of add-ins the dough takes: its flour against the book batch's (decision 30). */
+const addInScale = (dough: { count: number; loafFlour: number }, book: { count: number; loafFlour: number }) =>
+  (dough.count * dough.loafFlour) / (book.count * book.loafFlour);
+
+/** A tick-off's id within its step, from its name: "Oat porridge" is `oat-porridge`. */
+export const tickKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const maybe = (name: string, optional?: boolean) => (optional ? `${name} (optional)` : name);
+
+/**
+ * The add-in step's tick-offs, scaled as `addInLines` scales them: a weighed add-in by its grams, a measured one by the
+ * book's measure. Michael's request on November 28, 2026: the add-ins are ticked off like the final mix. The id comes
+ * from the name without "(optional)", so the porridge, almonds and almond oil keep the ids they were saved under.
+ */
+export function addInTicks(
+  addIns: AddIns,
+  dough: { count: number; loafFlour: number },
+  book: { count: number; loafFlour: number },
+  flour: number,
+) {
+  return addIns.items.map((item) => ({
+    id: `addins:${tickKey(item.name)}`,
+    name: maybe(item.name, item.optional),
+    ...(isWeighed(item)
+      ? { grams: (flour * item.percent) / 100 }
+      : { measure: measureOf(item, addInScale(dough, book)) }),
+  }));
+}
+
+/** The prep step's tick-offs, each its share of the dough's `flour`. */
+export function prepTicks(prep: Prep, flour: number) {
+  return (prep.items ?? []).map((item) => ({
+    id: `toast:${tickKey(item.name)}`,
+    name: maybe(item.name, item.optional),
+    grams: (flour * item.percent) / 100,
+  }));
 }
 
 /** The prep step's note, with each `{g:percent}` as the grams of that share of the dough's `flour`. */

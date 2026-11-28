@@ -19,9 +19,10 @@ const MINUTE = 60000,
 const TOAST_NOTE =
   'Heat the oven to 400°F / 204°C. Give the seeds 10 minutes on a rimmed baking sheet in a single layer, then stir them so the darker ones at the edges move to the middle. Return them for another 10 to 15 minutes, until thoroughly toasted, and let them cool for 20 minutes. They go into the dough at Turn 1.';
 const SEEDS = 'unhulled sesame seeds, toasted and cooled';
-/** The add-in step's note for this much seed. */
-const addInNote = (amount: string) =>
-  `Scatter over the dough ${amount} ${SEEDS}. Wet them with a splash of water, then work them in by hand, pinching the dough through your fingers and slicing through it with the side of your hand until the seeds are evenly spread. Bulk then carries on as planned.`;
+const ADD_NOTE =
+  'Scatter the cooled seeds over the dough. Wet them with a splash of water, then work them in by hand, pinching the dough through your fingers and slicing through it with the side of your hand until the seeds are evenly spread. Bulk then carries on as planned.';
+/** The add-in step's tick-off for this much seed (Michael, November 28, 2026). */
+const seedTick = (measure: string) => [{ id: 'addins:toasted-sesame-seeds', name: 'Toasted sesame seeds', measure }];
 
 function recipe(id: string): Recipe {
   const r = recipeById(id);
@@ -188,9 +189,10 @@ test('its schedule is Preuss House’s with the toast step an hour before Turn 1
             addins.bulk,
             addins.minutes,
           ],
-          ['addin', 'Add the toasted sesame seeds', addInNote(amounts[count]), 'room', true, false, true, 0],
+          ['addin', 'Add the toasted sesame seeds', ADD_NOTE, 'room', true, false, true, 0],
           label,
         );
+        assert.deepEqual(addins.additions, seedTick(amounts[count]), label);
       }
 });
 

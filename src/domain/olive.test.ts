@@ -38,8 +38,19 @@ function lines(change: Partial<Settings> = {}) {
   assert.ok(olive.addIns, 'Olive has add-ins');
   return addInLines(olive.addIns, { ...defaultSettings(olive), ...change }, olive.defaults);
 }
-const noteWith = (list: string) =>
-  `In a bowl, stir together ${list}. Scatter the mixture over the dough, add a splash of water, and work it in by hand, cutting through and folding the dough until it is evenly spread. Then carry on with bulk as planned.`;
+const ADD_NOTE =
+  'In a bowl, stir these together. Scatter the mixture over the dough, add a splash of water, and work it in by hand, cutting through and folding the dough until it is evenly spread. Then carry on with bulk as planned.';
+/** The add-in step's tick-offs: each add-in in the book's measure, scaled to the batch (Michael, November 28, 2026). */
+const ticks = (olives: string, nuts: string, herbs: string, zest: string) => [
+  { id: 'addins:pitted-olives-chopped', name: 'Pitted olives, chopped', measure: olives },
+  {
+    id: 'addins:toasted-walnuts-or-hazelnuts-chopped',
+    name: 'Toasted walnuts or hazelnuts, chopped (optional)',
+    measure: nuts,
+  },
+  { id: 'addins:herbes-de-provence', name: 'Herbes de Provence', measure: herbs },
+  { id: 'addins:grated-lemon-zest', name: 'Grated lemon zest', measure: zest },
+];
 
 test('Olive is on the menu right after Original Tartine, with Preuss House’s method, flours, leaven build and defaults', () => {
   const ids = RECIPES.map((r) => r.id);
@@ -121,21 +132,12 @@ test('its schedule is Preuss House’s plus one add-in step at Turn 1’s time, 
         ['addin', 'Add the olive mixture', 0, 'room', true, false, true, 0],
         at,
       );
-      assert.equal(
-        step.note,
-        noteWith(
-          '3 cups pitted olives, coarsely chopped; 2 cups toasted walnuts or hazelnuts, coarsely chopped (optional); 2 teaspoons dried herbes de Provence; grated zest of 1 lemon',
-        ),
-        at,
-      );
+      assert.equal(step.note, ADD_NOTE, at);
+      assert.deepEqual(step.additions, ticks('3 cups', '2 cups', '2 teaspoons', '1 lemon'), at);
     }
   const three = schedule(plan('olive', { count: 3 })).find((s) => s.id === 'addins');
-  assert.equal(
-    three?.note,
-    noteWith(
-      '4½ cups pitted olives, coarsely chopped; 3 cups toasted walnuts or hazelnuts, coarsely chopped (optional); 3 teaspoons dried herbes de Provence; grated zest of 1½ lemons',
-    ),
-  );
+  assert.equal(three?.note, ADD_NOTE);
+  assert.deepEqual(three?.additions, ticks('4½ cups', '3 cups', '3 teaspoons', '1½ lemons'));
 });
 
 test('its formula, the weights on the Ingredients tab, is Preuss House’s', () => {
@@ -164,7 +166,8 @@ test('with the steps through Turn 1 checked, Up next is the add-in step, offerin
       ['addins', 'addin', 'Add the olive mixture', 'turn2', []],
       `dough temperature ${doughTemp}`,
     );
-    assert.match(v.next!.note, /^In a bowl, stir together 3 cups pitted olives, coarsely chopped; /);
+    assert.equal(v.next!.note, ADD_NOTE);
+    assert.deepEqual(v.next!.additions, ticks('3 cups', '2 cups', '2 teaspoons', '1 lemon'));
     assert.equal(v.temperatureField, doughTemp === null ? 'after mixing' : 'now', `dough temperature ${doughTemp}`);
     assert.equal(v.temperatureField, turn.temperatureField, `dough temperature ${doughTemp}`);
   }

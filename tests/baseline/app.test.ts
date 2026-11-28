@@ -72,7 +72,8 @@ function ticks(html: string) {
 /** The same for a recorded step. */
 const recordedTicks = (s: Recorded['steps'][number]) =>
   s.additions?.map(
-    (a) => `${a.ticked ? 'ticked' : 'not ticked'} ${a.id.replaceAll(':', '-')}: ${a.name} ${g(a.grams)} g`,
+    (a) =>
+      `${a.ticked ? 'ticked' : 'not ticked'} ${a.id.replaceAll(':', '-')}: ${a.name} ${'measure' in a ? a.measure : `${g(a.grams)} g`}`,
   ) ?? null;
 
 /** What the rendered Schedule tab shows. */

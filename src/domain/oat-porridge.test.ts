@@ -26,9 +26,16 @@ const ADD_NOTE =
   "Add the cooled porridge and, if you are using them, the almonds and almond oil. Work them in gently by hand, folding and pinching, until they are evenly spread through the dough. Don't add extra water: the porridge releases water during bulk. At each turn after this, pinch apart any clumps of porridge. Then carry on with bulk as planned.";
 const BAKE =
   'The porridge keeps the crumb wet, so this loaf bakes longer uncovered. If the crust darkens too fast, lower the oven toward 425°F / 218°C for the last 10 minutes.';
-/** The porridge step's note for this much oats, water and almonds. */
-const cookNote = (oats: string, water: string, almonds: string) =>
-  `In a saucepan, stir ${oats} rolled oats and a pinch of salt into ${water} water. Cover and cook at the low end of medium-low, stirring now and then, until the oats are soft, creamy and still slightly loose, about 16 minutes. Spread the porridge thinly on a baking sheet and cover it with foil to cool to room temperature without drying out; it goes into the dough after Turn 2. If you are adding almonds, toast ${almonds} until fragrant and chop them coarsely. Porridge made up to a week ahead and kept covered in the fridge works too: take it out now to warm up.`;
+/** The porridge step's note; its oats, water and almonds are ticked off below it (Michael, November 28, 2026). */
+const COOK =
+  'In a saucepan, stir the oats and a pinch of salt into the water. Cover and cook at the low end of medium-low, stirring now and then, until the oats are soft, creamy and still slightly loose, about 16 minutes. Spread the porridge thinly on a baking sheet and cover it with foil to cool to room temperature without drying out; it goes into the dough after Turn 2. If you are adding almonds, toast them until fragrant and chop them coarsely. Porridge made up to a week ahead and kept covered in the fridge works too: take it out now to warm up.';
+/** The porridge step's tick-offs for this many grams of oats, water and almonds. */
+const cookTicks = (oats: number, water: number, almonds: number) => [
+  ['toast:rolled-oats', 'Rolled oats', oats],
+  ['toast:water', 'Water', water],
+  ['toast:almonds', 'Almonds (optional)', almonds],
+];
+const ticks = (s: Step) => s.additions!.map((a) => [a.id, a.name, Math.round(a.grams! * 1e9) / 1e9]);
 
 const near = (a: number, b: number, message: string) => assert.ok(Math.abs(a - b) < 1e-9, `${message}: ${a} != ${b}`);
 function recipe(id: string): Recipe {
@@ -220,7 +227,8 @@ test('its schedule is Tartine Country Bread’s with a 1-hour rest and a 35-minu
           },
           name,
         );
-        assert.equal(toast, cookNote('250 g', '500 g', '200 g almonds'), name);
+        assert.equal(toast, COOK, name);
+        assert.deepEqual(ticks(find(oat, 'toast')), cookTicks(250, 500, 200), name);
         assert.equal(addins, ADD_NOTE, name);
         // The porridge step comes right before the initial mix, and the add-ins right after Turn 2.
         const ids = oat.map((x) => x.id);
@@ -238,11 +246,12 @@ test('its schedule is Tartine Country Bread’s with a 1-hour rest and a 35-minu
           name,
         );
         assert.deepEqual(
-          add.additions!.map((a) => [a.id, a.name, Math.round(a.grams * 1e9) / 1e9]),
+          ticks(add),
+          // The ids are the ones saved before the optional ones said so.
           [
             ['addins:oat-porridge', 'Oat porridge', 500],
-            ['addins:almonds', 'Almonds', 200],
-            ['addins:almond-oil', 'Almond oil', 50],
+            ['addins:almonds', 'Almonds (optional)', 200],
+            ['addins:almond-oil', 'Almond oil (optional)', 50],
           ],
           name,
         );
@@ -263,9 +272,10 @@ test('its schedule is Tartine Country Bread’s with a 1-hour rest and a 35-minu
   const one = plan('oat-porridge');
   one.settings = { ...one.settings, count: 1 };
   const steps = schedule(one);
-  assert.equal(find(steps, 'toast').note, cookNote('125 g', '250 g', '100 g almonds'));
+  assert.equal(find(steps, 'toast').note, COOK);
+  assert.deepEqual(ticks(find(steps, 'toast')), cookTicks(125, 250, 100));
   assert.deepEqual(
-    find(steps, 'addins').additions!.map((a) => Math.round(a.grams)),
+    find(steps, 'addins').additions!.map((a) => Math.round(a.grams!)),
     [250, 100, 25],
   );
   // A wetter or drier dough keeps the flour, so the porridge, its oats and water, and the almonds stay (decision 30).
@@ -273,7 +283,7 @@ test('its schedule is Tartine Country Bread’s with a 1-hour rest and a 35-minu
     const changed = plan('oat-porridge');
     changed.settings = { ...changed.settings, hydration };
     const at = schedule(changed);
-    assert.equal(find(at, 'toast').note, cookNote('250 g', '500 g', '200 g almonds'), `${hydration}% porridge step`);
+    assert.deepEqual(ticks(find(at, 'toast')), cookTicks(250, 500, 200), `${hydration}% porridge step`);
     assert.deepEqual(
       find(at, 'addins').additions!.map((a) => a.grams),
       [500, 200, 50],

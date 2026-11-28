@@ -152,10 +152,11 @@ test('Preuss House exactly matches the supplied stages and totals', () => {
   assert.equal(r.flour, 1000);
   assert.equal(r.water, 780);
   assert.equal(r.hydration, 78);
-  assert.deepEqual(r.madeParts, [28, 71, 71, 142]);
-  assert.equal(r.made, 312);
+  // The build since November 28, 2026: 120 g flour and 120 g water, with the starter kept at the same share.
+  assert.deepEqual(r.madeParts, [24, 60, 60, 120]);
+  assert.equal(r.made, 264);
   assert.equal(r.used, 200);
-  assert.equal(r.reserve, 112);
+  assert.equal(r.reserve, 64);
 });
 
 test('House yield scales exactly', () => {
@@ -175,15 +176,15 @@ test('House yield scales exactly', () => {
     ['Salt', 22.5],
     ['Water', 112.5],
   ]);
-  near(r.made, 351);
-  near(r.reserve, 126);
+  near(r.made, 297);
+  near(r.reserve, 72);
 });
 
 test('House leaven made and used stay separate, including shortfalls', () => {
   const a = weigh('house', (s) => (s.build.water = 200))!;
-  assert.equal(a.made, 370);
+  assert.equal(a.made, 344);
   assert.equal(a.used, 200);
-  assert.equal(a.reserve, 170);
+  assert.equal(a.reserve, 144);
   assert.equal(a.total, 2000);
   const b = weigh('house', (s) => (s.build = { starter: 0, flour: 0, wheat: 0, water: 0 }))!;
   assert.equal(b.made, 0);

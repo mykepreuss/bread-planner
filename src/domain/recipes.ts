@@ -92,8 +92,12 @@ export type Recipe = {
 
 /** A part as a percentage of a whole, in the order the source formulas divide. */
 const share = (part: number, whole: number) => (part / whole) * 100;
-/** The House leaven build, per 1,000 g of added flour. */
-const houseBuild = { starter: 28, flour: 71, wheat: 71, water: 142 };
+/**
+ * The House leaven build, per 1,000 g of added flour. Michael's change on November 28, 2026: 120 g flour and 120 g
+ * water rather than the record's 142 g of each, with the starter at the same share of the flour (28 g of 142 g, so
+ * about 24 g), so it rises on the same timing. It makes 264 g; the dough uses 200 g and 64 g is kept.
+ */
+const houseBuild = { starter: 24, flour: 60, wheat: 60, water: 120 };
 /**
  * Preuss House's defaults, for two loaves: 800 g Anita's, 100 g whole wheat, 100 g rye; 780 g water with 100 g held
  * back; 200 g leaven; 20 g salt; 2,000 g of dough. Olive and Sesame use them too (decision 16).
@@ -170,12 +174,28 @@ export const RECIPES: Recipe[] = [
     buildFlour: 'anita',
     addIns: {
       title: 'Add the olive mixture',
-      note: 'In a bowl, stir together {list}. Scatter the mixture over the dough, add a splash of water, and work it in by hand, cutting through and folding the dough until it is evenly spread. Then carry on with bulk as planned.',
+      note: 'In a bowl, stir these together. Scatter the mixture over the dough, add a splash of water, and work it in by hand, cutting through and folding the dough until it is evenly spread. Then carry on with bulk as planned.',
       items: [
-        { amount: 3, unit: ['cup', 'cups'], what: 'pitted olives, coarsely chopped' },
-        { amount: 2, unit: ['cup', 'cups'], what: 'toasted walnuts or hazelnuts, coarsely chopped', optional: true },
-        { amount: 2, unit: ['teaspoon', 'teaspoons'], what: 'dried herbes de Provence' },
-        { before: 'Grated zest of', amount: 1, unit: ['lemon', 'lemons'] },
+        {
+          name: 'Pitted olives, chopped',
+          amount: 3,
+          unit: ['cup', 'cups'],
+          what: 'pitted olives, coarsely chopped',
+        },
+        {
+          name: 'Toasted walnuts or hazelnuts, chopped',
+          amount: 2,
+          unit: ['cup', 'cups'],
+          what: 'toasted walnuts or hazelnuts, coarsely chopped',
+          optional: true,
+        },
+        {
+          name: 'Herbes de Provence',
+          amount: 2,
+          unit: ['teaspoon', 'teaspoons'],
+          what: 'dried herbes de Provence',
+        },
+        { name: 'Grated lemon zest', before: 'Grated zest of', amount: 1, unit: ['lemon', 'lemons'] },
       ],
     },
     // Preuss House's defaults. The add-ins are the book's for its two loaves, scaled by the flour against these.
@@ -195,8 +215,15 @@ export const RECIPES: Recipe[] = [
     buildFlour: 'anita',
     addIns: {
       title: 'Add the toasted sesame seeds',
-      note: 'Scatter over the dough {list}. Wet them with a splash of water, then work them in by hand, pinching the dough through your fingers and slicing through it with the side of your hand until the seeds are evenly spread. Bulk then carries on as planned.',
-      items: [{ amount: 1, unit: ['cup', 'cups'], what: 'unhulled sesame seeds, toasted and cooled' }],
+      note: 'Scatter the cooled seeds over the dough. Wet them with a splash of water, then work them in by hand, pinching the dough through your fingers and slicing through it with the side of your hand until the seeds are evenly spread. Bulk then carries on as planned.',
+      items: [
+        {
+          name: 'Toasted sesame seeds',
+          amount: 1,
+          unit: ['cup', 'cups'],
+          what: 'unhulled sesame seeds, toasted and cooled',
+        },
+      ],
       // About 15 minutes to heat the oven, 10 minutes, a stir, 10 to 15 minutes more, then 20 minutes to cool: an hour,
       // so the seeds are cool by Turn 1. From a 9:00 AM leaven that is 1:45 PM, as the autolyse finishes.
       prep: {
@@ -351,8 +378,13 @@ export const RECIPES: Recipe[] = [
       // half an hour before the initial mix with the default 1-hour rest, it has cooked by the mix and cools for 2 hours.
       prep: {
         title: 'Cook the oat porridge',
-        note: 'In a saucepan, stir {g:25} rolled oats and a pinch of salt into {g:50} water. Cover and cook at the low end of medium-low, stirring now and then, until the oats are soft, creamy and still slightly loose, about 16 minutes. Spread the porridge thinly on a baking sheet and cover it with foil to cool to room temperature without drying out; it goes into the dough after Turn 2. If you are adding almonds, toast {g:20} almonds until fragrant and chop them coarsely. Porridge made up to a week ahead and kept covered in the fridge works too: take it out now to warm up.',
+        note: 'In a saucepan, stir the oats and a pinch of salt into the water. Cover and cook at the low end of medium-low, stirring now and then, until the oats are soft, creamy and still slightly loose, about 16 minutes. Spread the porridge thinly on a baking sheet and cover it with foil to cool to room temperature without drying out; it goes into the dough after Turn 2. If you are adding almonds, toast them until fragrant and chop them coarsely. Porridge made up to a week ahead and kept covered in the fridge works too: take it out now to warm up.',
         minutesBefore: 150,
+        items: [
+          { name: 'Rolled oats', percent: 25 },
+          { name: 'Water', percent: 50 },
+          { name: 'Almonds', percent: 20, optional: true },
+        ],
       },
     },
     // Page 178 rolls the dough in chopped oat flakes; Michael chose The Perfect Loaf's whole rolled oats, for their

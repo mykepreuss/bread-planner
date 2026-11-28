@@ -231,9 +231,14 @@ test('House autolyse is the leaven’s last 90 minutes, and the cold proof runs 
   assert.equal(at('covered'), '2026-10-22 08:50');
   assert.equal(at('done'), '2026-10-22 10:46');
   // The autolyse is the flours and the first water only, as the record shows; the rest waits for the final mix.
-  assert.equal(
-    find(s, 'autolyse').note,
-    "Mix Anita's all-purpose flour (800 g), whole-wheat flour (100 g), water (680 g). Cover. Keep the remaining ingredients for the final mix.",
+  assert.equal(find(s, 'autolyse').note, 'Mix these. Cover. Keep the remaining ingredients for the final mix.');
+  assert.deepEqual(
+    find(s, 'autolyse').additions!.map((a) => [a.id, a.name, a.grams]),
+    [
+      ['autolyse:anita-s-all-purpose-flour', "Anita's all-purpose flour", 800],
+      ['autolyse:whole-wheat-flour', 'Whole-wheat flour', 100],
+      ['autolyse:water', 'Water', 680],
+    ],
   );
 });
 
@@ -350,15 +355,15 @@ test('the House final mix lists rye flour, leaven, salt and water as separate ti
     { id: 'mix:water', name: 'Water', grams: 100 },
   ]);
   assert.equal(mix.note, 'Add these after the autolyse. Mix until incorporated.');
-  // No other step has tick-offs: the leaven build and the autolyse keep their sentence.
+  // The leaven build and the autolyse have their own tick-offs too (Michael, November 28, 2026); no other step does.
   assert.deepEqual(
     steps.filter((s) => s.additions).map((s) => s.id),
-    ['mix'],
+    ['leaven', 'autolyse', 'mix'],
   );
   // Three loaves in one bowl weigh half as much again, to the gram.
   const three = find(schedule(plan('house', { mixCapacity: 3 }, { count: 3 })), 'mix').additions!;
   assert.deepEqual(
-    three.map((a) => [a.id, Math.round(a.grams * 1e6) / 1e6]),
+    three.map((a) => [a.id, Math.round(a.grams! * 1e6) / 1e6]),
     [
       ['mix:rye-flour', 150],
       ['mix:leaven', 300],
@@ -406,7 +411,7 @@ test("Tartine's second addition lists its salt and water as tick-offs, and the l
     assert.equal(mix.title, leaven ? 'Add leaven, salt and final water' : 'Add salt and final water');
     assert.deepEqual(
       steps.filter((s) => s.additions).map((s) => s.id),
-      ['mix'],
+      ['leaven', 'autolyse', 'mix'],
     );
   }
 });
@@ -417,11 +422,27 @@ test('a doubled batch is mixed in 2 bowls and a tripled one in 3, each with its 
   // The autolyse lists one bowl's weights: the default batch's, since 4 loaves at 2 per mix is two default batches.
   assert.equal(
     step('autolyse').note,
-    "In each of 2 bowls, mix Anita's all-purpose flour (800 g), whole-wheat flour (100 g), water (680 g). Cover. Keep the remaining ingredients for the final mix.",
+    'In each of 2 bowls, mix these. Cover. Keep the remaining ingredients for the final mix.',
+  );
+  assert.deepEqual(
+    step('autolyse').additions!.map((a) => `${a.bowl} ${a.id} ${Math.round(a.grams! * 1e6) / 1e6}`),
+    [
+      '1 autolyse:1:anita-s-all-purpose-flour 800',
+      '1 autolyse:1:whole-wheat-flour 100',
+      '1 autolyse:1:water 680',
+      '2 autolyse:2:anita-s-all-purpose-flour 800',
+      '2 autolyse:2:whole-wheat-flour 100',
+      '2 autolyse:2:water 680',
+    ],
+  );
+  // The leaven is built once, whatever the number of bowls.
+  assert.deepEqual(
+    step('leaven').additions!.map((a) => `${a.id} ${Math.round(a.grams!)}`),
+    ['leaven:starter 48', 'leaven:build-flour 120', 'leaven:wheat 120', 'leaven:water 240'],
   );
   assert.equal(step('mix').note, 'Add these to each bowl after the autolyse. Mix until incorporated.');
   assert.deepEqual(
-    step('mix').additions!.map((a) => `${a.bowl} ${a.id} ${a.name} ${Math.round(a.grams * 1e6) / 1e6}`),
+    step('mix').additions!.map((a) => `${a.bowl} ${a.id} ${a.name} ${Math.round(a.grams! * 1e6) / 1e6}`),
     [
       '1 mix:1:rye-flour Rye flour 100',
       '1 mix:1:leaven Leaven 200',
@@ -440,7 +461,13 @@ test('a doubled batch is mixed in 2 bowls and a tripled one in 3, each with its 
   assert.match(step('leaven').note, / Each of the 2 bowls gets 200 g\.$/);
   // Six loaves make three bowls, each the default batch again.
   const six = schedule(plan('house', {}, { count: 6 }));
-  assert.match(find(six, 'autolyse').note, /^In each of 3 bowls, mix Anita's all-purpose flour \(800 g\)/);
+  assert.match(find(six, 'autolyse').note, /^In each of 3 bowls, mix these\./);
+  assert.deepEqual(
+    find(six, 'autolyse')
+      .additions!.filter((a) => a.bowl === 3)
+      .map((a) => Math.round(a.grams!)),
+    [800, 100, 680],
+  );
   assert.equal(new Set(find(six, 'mix').additions!.map((a) => a.bowl)).size, 3);
   assert.match(find(six, 'rest').note, /^Combine all 3 bowls in one container\. /);
   // Mixing in bowls changes no step's time, and nothing after the start of bulk.
@@ -457,7 +484,7 @@ test('the loaves split equally between bowls, and a bowl that holds them all is 
   // Three loaves at 2 per mix: two equal bowls of 1.5 loaves.
   const three = find(schedule(plan('house', {}, { count: 3 })), 'mix').additions!;
   assert.deepEqual(
-    three.filter((a) => a.name === 'Salt').map((a) => [a.id, Math.round(a.grams * 1e6) / 1e6]),
+    three.filter((a) => a.name === 'Salt').map((a) => [a.id, Math.round(a.grams! * 1e6) / 1e6]),
     [
       ['mix:1:salt', 15],
       ['mix:2:salt', 15],
@@ -485,11 +512,15 @@ test('the loaves split equally between bowls, and a bowl that holds them all is 
 test('Tartine recipes split the initial mix and the salt step between bowls, and combine them for bulk', () => {
   for (const id of ['tartine', 'whole-wheat', 'country-rye', 'emmer', 'oat-porridge']) {
     const steps = schedule(plan(id, {}, { count: 4 }));
-    assert.match(
-      find(steps, 'autolyse').note,
-      /^Split this mix between 2 bowls, with an equal share of everything in each\. /,
+    assert.match(find(steps, 'autolyse').note, /^Mix each of the 2 bowls this way\. /, id);
+    // Each bowl ticks off its own half of the first mix.
+    const first = find(steps, 'autolyse').additions!;
+    assert.deepEqual(
+      first.filter((a) => a.bowl === 1).map((a) => [a.name, a.grams]),
+      first.filter((a) => a.bowl === 2).map((a) => [a.name, a.grams]),
       id,
     );
+    assert.ok(first.length > 0 && first.every((a) => a.bowl === 1 || a.bowl === 2), id);
     const leaven = id === 'whole-wheat';
     assert.equal(
       find(steps, 'mix').note,
