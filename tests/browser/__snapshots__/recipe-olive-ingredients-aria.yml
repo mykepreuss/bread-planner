@@ -62,30 +62,30 @@
     - region "Leaven build":
       - paragraph: Build quantities per 1,000 g added flour. The amounts made scale with your batch. Mature starter is equal weights flour and water. If the build is empty, the leaven is treated as 100% hydration.
       - text: Mature starter
-      - spinbutton "Mature starter": "28"
+      - spinbutton "Mature starter": "24"
       - text: g Anita's all-purpose flour
-      - spinbutton "Anita's all-purpose flour": "71"
+      - spinbutton "Anita's all-purpose flour": "60"
       - text: g Whole-wheat flour
-      - spinbutton "Whole-wheat flour": "71"
+      - spinbutton "Whole-wheat flour": "60"
       - text: g Water
-      - spinbutton "Water": "142"
+      - spinbutton "Water": "120"
       - text: g
       - term: Mature starter
-      - definition: 28 g
+      - definition: 24 g
       - term: Anita's all-purpose flour
-      - definition: 71 g
+      - definition: 60 g
       - term: Whole-wheat flour
-      - definition: 71 g
+      - definition: 60 g
       - term: Water
-      - definition: 142 g
+      - definition: 120 g
       - term: Total
-      - definition: 312 g
+      - definition: 264 g
       - text: Made
-      - strong: 312 g
+      - strong: 264 g
       - text: Used in dough
       - strong: 200 g
       - text: Reserved
-      - strong: 112 g
+      - strong: 64 g
     - heading "Recipe defaults" [level=3]:
       - button "Recipe defaults" [expanded]
     - region "Recipe defaults":

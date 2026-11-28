@@ -8,6 +8,7 @@ import { freshState, planOf, selected, tomorrow, type PlannerState } from './sch
 import { loadState, serialize, fromV5, fromV6, STORAGE_V5, STORAGE_V6 } from './load.ts';
 import * as act from './actions.ts';
 import { inTempRange, toF } from '../domain/bakeday.ts';
+import { scheduleView } from '../view/schedule.ts';
 
 // Times here are built and read in the same local zone, so these tests hold in any time zone.
 const at = (y: number, m: number, d: number, h: number, min: number, s = 0) =>
@@ -923,4 +924,49 @@ test('typing a date or time holds a chosen start as typed, and a bake under way 
   // A dough temperature left from a plan that has ended doesn't hold it either.
   const leftover = act.setDoughTemp({ ...chosen, date: '2026-11-08' }, 76);
   assert.equal(act.suggesting(leftover, NOW), true);
+});
+
+/** Every step's time on the screen at `now`, by id. */
+const shownTimes = (s: PlannerState, now: number) =>
+  Object.fromEntries(scheduleView(act.shownState(s, now), now, String).steps.map((x) => [x.id, +x.at]));
+
+test('ticking a leaven or autolyse ingredient on a suggested plan keeps every time on the screen (Michael, November 28, 2026)', () => {
+  // A start chosen for 6:00 AM has passed with nothing checked, so at 10:07 AM the screen suggests a start from now.
+  const now = at(2026, 11, 21, 10, 7);
+  for (const recipe of ['house', 'tartine', 'whole-wheat'])
+    for (const tick of ['leaven:water', 'autolyse:water']) {
+      const s = plan((x) => {
+        x.recipe = recipe;
+        x.time = '06:00';
+      });
+      assert.ok(act.suggesting(s, now), recipe);
+      const ticked = act.setAdded(s, tick, true, now);
+      assert.deepEqual(shownTimes(ticked, now), shownTimes(s, now), `${recipe} ${tick}`);
+      assert.deepEqual(selected(ticked).bake.added, [tick]);
+      assert.equal(act.suggesting(ticked, now), false, `${recipe}: the shown start is now chosen`);
+      // Unticking leaves the plan where it is.
+      assert.deepEqual(shownTimes(act.setAdded(ticked, tick, false, now), now), shownTimes(s, now));
+    }
+});
+
+test('checking the autolyse, early, on time or late, moves no step after it, with or without the leaven checked (Michael, November 28, 2026)', () => {
+  for (const recipe of ['house', 'olive', 'tartine', 'whole-wheat', 'country-rye'])
+    for (const leaven of [null, -30, 0, 30])
+      for (const off of [-20, 0, 25]) {
+        let s: PlannerState = plan((x) => {
+          x.recipe = recipe;
+          x.time = '09:00';
+        });
+        const planned = (id: string) =>
+          schedule(planOf(s))
+            .find((x) => x.id === id)!
+            .at.getTime();
+        if (leaven !== null) s = act.setChecked(s, 'leaven', true, planned('leaven') + leaven * 60000);
+        const now = planned('autolyse') + off * 60000,
+          before = shownTimes(s, now),
+          after = shownTimes(act.setChecked(s, 'autolyse', true, now), now);
+        delete before.autolyse;
+        delete after.autolyse;
+        assert.deepEqual(after, before, `${recipe}, leaven ${leaven}, autolyse ${off} minutes off`);
+      }
 });

@@ -146,7 +146,7 @@ const TARTINE_PLANS: { name: string; change: Partial<PlanInput>; rows: Row[] }[]
 const REPEAT = 'Repeat the four-sided stretch and fold, with wet hands.';
 const TARTINE_NOTES: Record<string, string> = {
   leaven:
-    'Mix 15 g (about 1 tbsp) of mature starter with 200 g water, then add 100 g white-bread flour and 100 g whole-wheat flour. Cover at room temperature. You use 200 g in the dough and keep 215 g.',
+    'Stir the starter into the water, then add the flours. Cover at room temperature. You use 200 g in the dough and keep 215 g.',
   autolyse:
     'Disperse the leaven used in the initial water, about 80°F / 27°C. Add white and whole-wheat flour; mix until no dry flour remains. Cover and rest; the book gives 25 to 40 minutes.',
   mix: 'Work in the salt and reserved water. Keep mixing if the dough separates; it should come together again.',
@@ -402,10 +402,9 @@ test('every Whole Wheat step is the book’s Tartine plan’s, moved as decision
                 minutes: 120,
                 title: 'Start autolyse',
                 // More than 2 loaves are mixed in bowls of up to 2 loaves each (Michael, November 22, 2026).
-                note:
-                  count > 2
-                    ? `Split this mix between ${bowls} bowls, with an equal share of everything in each. ${NOTE}`
-                    : NOTE,
+                note: count > 2 ? `Mix each of the ${bowls} bowls this way. ${NOTE}` : NOTE,
+                // Its own flours and water, checked below.
+                additions: w.find((x) => x.id === 'autolyse')!.additions,
               };
             if (s.id === 'mix')
               return {
@@ -429,6 +428,15 @@ test('every Whole Wheat step is the book’s Tartine plan’s, moved as decision
               };
             return { ...s, at: move(s, fridge >= 0 && n > fridge ? LONGER - SOONER : -SOONER) };
           });
+          // The autolyse ticks off Whole Wheat's flours and water for each bowl; the leaven waits for the final mix.
+          assert.deepEqual(
+            w
+              .find((x) => x.id === 'autolyse')!
+              .additions!.filter((a) => (a.bowl ?? 1) === 1)
+              .map((a) => [a.name, Math.round(a.grams! * bowls * 1e6) / 1e6]),
+            formula(wheat.recipe, wheat.settings)!.initial.map(([n, g]) => [n, Math.round(g * 1e6) / 1e6]),
+            name,
+          );
           // The leaven moves into the final mix, ahead of the salt and water.
           const wheatMix = w.find((s) => s.id === 'mix')!,
             expectedMix = expected.find((s) => s.id === 'mix')!;

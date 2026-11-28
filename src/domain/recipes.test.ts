@@ -97,9 +97,9 @@ test('total hydration includes only the used leaven while every recipe quantity 
   const h = weigh(plan('house'));
   approx(h.totalFlour, 1100);
   approx(h.totalWater, 880);
-  approx(h.made, 312);
+  approx(h.made, 264);
   approx(h.used, 200);
-  approx(h.reserve, 112);
+  approx(h.reserve, 64);
 });
 
 test('typing a total hydration changes only the water, in whole grams, and the dough weight, not the schedule', () => {
@@ -206,8 +206,8 @@ test('base House stages, hydration and leaven reserve match the supplied recipe 
   approx(r.water, 780);
   approx(r.used, 200);
   approx(r.salt, 20);
-  approx(r.made, 312);
-  approx(r.reserve, 112);
+  approx(r.made, 264);
+  approx(r.reserve, 64);
   assert.deepEqual(
     r.initial.map((x) => x[0]),
     ["Anita's all-purpose flour", 'Whole-wheat flour', 'Water'],
@@ -304,8 +304,18 @@ test('each recipe schedules its own count, with an overnight House proof and pla
 test('recipe schedule descriptions follow the selected flours and quantities', () => {
   const input = plan('house', (s) => (s.flours = { anita: 80, wheat: 20, rye: 0 }));
   assert.ok(!note(input, 'mix').includes('rye'));
-  assert.match(note(input, 'autolyse'), /Anita's all-purpose flour \(800 g\), whole-wheat flour \(200 g\)/);
+  assert.deepEqual(ticks(input, 'autolyse'), [
+    ["Anita's all-purpose flour", 800],
+    ['Whole-wheat flour', 200],
+    ['Water', 680],
+  ]);
 });
+
+/** A step's tick-offs as name and whole grams. */
+const ticks = (input: Parameters<typeof schedule>[0], id: string) =>
+  schedule(input)
+    .find((s) => s.id === id)!
+    .additions!.map((a) => [a.name, Math.round(a.grams!)]);
 
 test('arithmetic noise never reports a leaven shortfall, while real deficits still do', () => {
   const input = plan('house', allLeaven),
@@ -326,19 +336,47 @@ test('arithmetic noise never reports a leaven shortfall, while real deficits sti
 });
 
 test('leaven steps list the scaled build and what is kept, for every recipe', () => {
+  // The House build and autolyse are tick-offs, like the final mix (Michael, November 28, 2026).
   const house = note(plan('house'), 'leaven');
-  assert.match(house, /28 g mature starter, 71 g Anita's all-purpose flour, 71 g whole-wheat flour and 142 g water/);
-  assert.match(
-    note(plan('house'), 'autolyse'),
-    /^Mix Anita's all-purpose flour \(800 g\), whole-wheat flour \(100 g\), water \(680 g\)\./,
+  assert.deepEqual(ticks(plan('house'), 'leaven'), [
+    ['Mature starter', 24],
+    ["Anita's all-purpose flour", 60],
+    ['Whole-wheat flour', 60],
+    ['Water', 120],
+  ]);
+  assert.equal(
+    house,
+    'Mix these. Keep it separate from the autolyse and cover. You use 200 g in the dough and keep 64 g.',
   );
-  assert.match(house, /use 200 g in the dough and keep 112 g/);
-  const tartine = note(plan('tartine'), 'leaven');
-  assert.match(
-    tartine,
-    /15 g \(about 1 tbsp\) of mature starter with 200 g water, then add 100 g white-bread flour and 100 g whole-wheat flour/,
+  assert.deepEqual(ticks(plan('house'), 'autolyse'), [
+    ["Anita's all-purpose flour", 800],
+    ['Whole-wheat flour', 100],
+    ['Water', 680],
+  ]);
+  assert.equal(note(plan('house'), 'autolyse'), 'Mix these. Cover. Keep the remaining ingredients for the final mix.');
+  // A Tartine build lists its parts in the order they go in: the starter dispersed in the water, then the flours.
+  assert.deepEqual(ticks(plan('tartine'), 'leaven'), [
+    ['Mature starter', 15],
+    ['Water', 200],
+    ['White-bread flour', 100],
+    ['Whole-wheat flour', 100],
+  ]);
+  assert.equal(
+    note(plan('tartine'), 'leaven'),
+    'Stir the starter into the water, then add the flours. Cover at room temperature. You use 200 g in the dough and keep 215 g.',
   );
-  assert.match(tartine, /keep 215 g/);
+  // Each Tartine recipe's first mix ticks off what goes in then: the leaven too, unless the recipe has its own autolyse.
+  assert.deepEqual(ticks(plan('tartine'), 'autolyse'), [
+    ['Leaven', 200],
+    ['White-bread flour', 900],
+    ['Whole-wheat flour', 100],
+    ['Water', 700],
+  ]);
+  for (const id of IDS)
+    assert.ok(
+      ticks(plan(id), 'leaven').length > 0 && ticks(plan(id), 'autolyse').length > 0,
+      `${id}: the leaven and first mix have tick-offs`,
+    );
   assert.match(note(plan('house', allLeaven), 'leaven'), /All 312 g goes into the dough/);
   const empty = plan('house', (s) => {
     s.build = { starter: 0, flour: 0, wheat: 0, water: 0 };
@@ -415,7 +453,7 @@ test('a recipe is found only by its own id, and its defaults cannot be changed i
   copy.flours.rye = 0;
   copy.build.starter = 1;
   assert.equal(house.defaults.flours.rye, 10, 'changing a copy leaves the defaults alone');
-  assert.equal(house.defaults.build.starter, 28);
+  assert.equal(house.defaults.build.starter, 24);
   assert.notEqual(defaultSettings(house), defaultSettings(house), 'each copy is new');
 });
 

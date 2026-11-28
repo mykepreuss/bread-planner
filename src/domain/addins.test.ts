@@ -11,10 +11,10 @@ const extras: AddIns = {
   title: 'Add the extras',
   note: 'Stir together {list}. Work it into the dough.',
   items: [
-    { amount: 3, unit: ['cup', 'cups'], what: 'chopped olives' },
-    { amount: 2, unit: ['cup', 'cups'], what: 'toasted walnuts', optional: true },
-    { amount: 2, unit: ['teaspoon', 'teaspoons'], what: 'dried herbs' },
-    { before: 'Grated zest of', amount: 1, unit: ['lemon', 'lemons'] },
+    { name: 'Chopped olives', amount: 3, unit: ['cup', 'cups'], what: 'chopped olives' },
+    { name: 'Toasted walnuts', amount: 2, unit: ['cup', 'cups'], what: 'toasted walnuts', optional: true },
+    { name: 'Dried herbs', amount: 2, unit: ['teaspoon', 'teaspoons'], what: 'dried herbs' },
+    { name: 'Lemon zest', before: 'Grated zest of', amount: 1, unit: ['lemon', 'lemons'] },
   ],
 };
 const variation: Recipe = { ...recipeById('tartine')!, id: 'variation', name: 'A variation', addIns: extras };

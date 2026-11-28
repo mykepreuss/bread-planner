@@ -77,7 +77,20 @@
       - checkbox "Complete Start leaven"
       - time: 5:01 AM
       - text: Start leaven Quiet hours
-      - paragraph: Mix 70 g mature starter, 177.5 g Anita's all-purpose flour, 177.5 g whole-wheat flour and 355 g water. Keep it separate from the autolyse and cover. You use 500 g in the dough and keep 280 g. Each of the 3 bowls gets 166.7 g.
+      - paragraph: Mix these. Keep it separate from the autolyse and cover. You use 500 g in the dough and keep 280 g. Each of the 3 bowls gets 166.7 g.
+      - list "Mix for the leaven":
+        - listitem:
+          - checkbox "Mature starter 70 g"
+          - text: Mature starter 70 g
+        - listitem:
+          - checkbox "Anita's all-purpose flour 177.5 g"
+          - text: Anita's all-purpose flour 177.5 g
+        - listitem:
+          - checkbox "Whole-wheat flour 177.5 g"
+          - text: Whole-wheat flour 177.5 g
+        - listitem:
+          - checkbox "Water 355 g"
+          - text: Water 355 g
       - paragraph:
         - strong: "Ready when:"
         - text: Use when aerated and puffy, and a spoonful floats in room-temperature water. If it sinks, allow more fermentation before mixing.
@@ -85,7 +98,40 @@
       - checkbox "Complete Start autolyse"
       - time: 8:31 AM
       - text: Start autolyse
-      - paragraph: In each of 3 bowls, mix Anita's all-purpose flour (666.7 g), whole-wheat flour (83.3 g), water (566.7 g). Cover. Keep the remaining ingredients for the final mix.
+      - paragraph: In each of 3 bowls, mix these. Cover. Keep the remaining ingredients for the final mix.
+      - paragraph: Bowl 1
+      - list "Mix in bowl 1 for the autolyse":
+        - listitem:
+          - checkbox "Anita's all-purpose flour 666.7 g"
+          - text: Anita's all-purpose flour 666.7 g
+        - listitem:
+          - checkbox "Whole-wheat flour 83.3 g"
+          - text: Whole-wheat flour 83.3 g
+        - listitem:
+          - checkbox "Water 566.7 g"
+          - text: Water 566.7 g
+      - paragraph: Bowl 2
+      - list "Mix in bowl 2 for the autolyse":
+        - listitem:
+          - checkbox "Anita's all-purpose flour 666.7 g"
+          - text: Anita's all-purpose flour 666.7 g
+        - listitem:
+          - checkbox "Whole-wheat flour 83.3 g"
+          - text: Whole-wheat flour 83.3 g
+        - listitem:
+          - checkbox "Water 566.7 g"
+          - text: Water 566.7 g
+      - paragraph: Bowl 3
+      - list "Mix in bowl 3 for the autolyse":
+        - listitem:
+          - checkbox "Anita's all-purpose flour 666.7 g"
+          - text: Anita's all-purpose flour 666.7 g
+        - listitem:
+          - checkbox "Whole-wheat flour 83.3 g"
+          - text: Whole-wheat flour 83.3 g
+        - listitem:
+          - checkbox "Water 566.7 g"
+          - text: Water 566.7 g
       - text: Next step in 1h 30m
       - checkbox "Complete Mix final dough"
       - time: 10:01 AM

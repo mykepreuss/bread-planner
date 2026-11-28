@@ -58,7 +58,9 @@ export function NowCard({
         </div>
       )}
       {next.note && <p className="now-note">{next.note}</p>}
-      {next.additions && <Additions place="now" additions={next.additions} added={added} onAdded={onAdded} />}
+      {next.additions && (
+        <Additions place="now" kind={next.kind} additions={next.additions} added={added} onAdded={onAdded} />
+      )}
       {next.readiness && (
         <p className="readiness-cue">
           <strong>Ready when:</strong> {next.readiness}

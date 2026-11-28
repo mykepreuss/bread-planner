@@ -101,7 +101,9 @@ function TimelineStep({
           </div>
         )}
         {step.note && <p>{step.note}</p>}
-        {step.additions && <Additions place="timeline" additions={step.additions} added={added} onAdded={onAdded} />}
+        {step.additions && (
+          <Additions place="timeline" kind={step.kind} additions={step.additions} added={added} onAdded={onAdded} />
+        )}
         {step.readiness && (
           <p className="readiness-cue">
             <strong>Ready when:</strong> {step.readiness}

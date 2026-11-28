@@ -78,7 +78,20 @@
         - text: Done at
         - textbox "Date Start leaven was done": 2026-11-21
         - textbox "Time Start leaven was done": 09:00
-      - paragraph: Mix 28 g mature starter, 71 g Anita's all-purpose flour, 71 g whole-wheat flour and 142 g water. Keep it separate from the autolyse and cover. You use 200 g in the dough and keep 112 g.
+      - paragraph: Mix these. Keep it separate from the autolyse and cover. You use 200 g in the dough and keep 112 g.
+      - list "Mix for the leaven":
+        - listitem:
+          - checkbox "Mature starter 28 g"
+          - text: Mature starter 28 g
+        - listitem:
+          - checkbox "Anita's all-purpose flour 71 g"
+          - text: Anita's all-purpose flour 71 g
+        - listitem:
+          - checkbox "Whole-wheat flour 71 g"
+          - text: Whole-wheat flour 71 g
+        - listitem:
+          - checkbox "Water 142 g"
+          - text: Water 142 g
       - paragraph:
         - strong: "Ready when:"
         - text: Use when aerated and puffy, and a spoonful floats in room-temperature water. If it sinks, allow more fermentation before mixing.
@@ -90,7 +103,17 @@
         - text: Done at
         - textbox "Date Start autolyse was done": 2026-11-21
         - textbox "Time Start autolyse was done": 09:30
-      - paragraph: Mix Anita's all-purpose flour (800 g), whole-wheat flour (100 g), water (680 g). Cover. Keep the remaining ingredients for the final mix.
+      - paragraph: Mix these. Cover. Keep the remaining ingredients for the final mix.
+      - list "Mix for the autolyse":
+        - listitem:
+          - checkbox "Anita's all-purpose flour 800 g"
+          - text: Anita's all-purpose flour 800 g
+        - listitem:
+          - checkbox "Whole-wheat flour 100 g"
+          - text: Whole-wheat flour 100 g
+        - listitem:
+          - checkbox "Water 680 g"
+          - text: Water 680 g
       - text: Next step in 4h 30m
       - checkbox "Complete Mix final dough" [checked]
       - time: 2:00 PM

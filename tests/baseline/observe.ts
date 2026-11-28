@@ -205,7 +205,7 @@ export function observePlan(i: PlanInput) {
         additions: s.additions.map((a) => ({
           id: a.id,
           name: a.name,
-          grams: a.grams,
+          ...(a.measure === undefined ? { grams: a.grams } : { measure: a.measure }),
           ...(a.bowl !== undefined && { bowl: a.bowl }),
           ticked: v.bake.added.includes(a.id),
         })),
