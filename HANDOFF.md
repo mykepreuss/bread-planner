@@ -1585,3 +1585,27 @@ Evidence: `npm test` passed 211 of 211 (on Node 26 locally) and `npm run build` 
 Release: pull request 56 merged as `b43b4a4` on Michael's "merge it and verify live". About 80 seconds later `https://bread.assemblydigital.com/robots.txt` served the three lines (200, text/plain), and `node scripts/verify-deployment.mjs https://bread.assemblydigital.com` passed 9 checks with 7 assets and the negative fixture rejected. A rescan at 10:04 found the directive: Bot Access Control 2 of 2, score 25. The scanner now counts 5 API, auth and MCP checks rather than 8.
 
 Not verified: the production deployment ID; the Vercel CLI is not installed on this machine.
+
+## Tick-offs at every mixing step and a smaller Preuss leaven, November 28, 2026: released and verified live
+
+Why: Michael asked for the House leaven build and autolyse to be checkboxes like "Mix final dough", then for every recipe to be shown that way, add-ins included. He then asked to build the Preuss leaven from 120 g each of flour and water, with the starter scaled to match, and, before merging, that checking the autolyse should not change any later step's time. Branch `tick-offs-and-smaller-leaven`, from `main` at `b66c918`.
+
+Change (decisions 31 and 32 in docs/BEHAVIOUR.md):
+- `src/domain/schedule.ts`: the leaven build (in the order it goes in), the autolyse or initial mix (a set for each bowl), the add-ins and Oat Porridge's porridge step have tick-offs; their notes say how to mix. `Addition` carries grams or a book measure.
+- `src/domain/addins.ts`, `src/domain/recipes.ts`: measured add-ins have tick-off names and measures; the porridge step's oats, water and almonds are weighed items; the House-method build is 24/60/60/120 g per 1,000 g of flour.
+- `src/state/actions.ts`, `ScheduleTab.tsx`: a tick on a suggested plan keeps the start shown, as a check does. Before, with a chosen start passed and nothing checked, ticking a leaven or autolyse ingredient dropped the suggestion and every step jumped back to the saved start.
+- `src/components/Additions.tsx`, `src/index.css`: each list has its own name ("Mix for the leaven", "Mix for the autolyse", "Mix in bowl N for the autolyse", "What you need"); a measure shows in place of grams; a long name wraps beside its amount.
+
+Ids: every new tick-off has a new id; `mix:*` and Oat Porridge's `addins:*` ids are unchanged, so saved ticks keep working. Saved recipes keep the build they were saved with: type 24/60/60/120 into the build fields, or restore the recipe's defaults.
+
+Record changes, checked by decoding both records field by field: the leaven, autolyse, add-in and porridge steps' notes and tick-offs; the House-method build in the calculations and in saved-data cases with nothing saved. No step time moved and no step was added or removed.
+
+Independent check (the verifier, on `c014e33`): code, tests and saved data met every criterion; 6 of 6 deliberate breaks were caught; 3,136 steps had no duplicate tick ids. It found two docs errors in decision 32 (the shortfall starts above 26.4% leaven, not 35%; a build with only its water changed has a higher total hydration), fixed in `51ed35c` without a re-check, under relaxed verification. The tick fix (`ad0083f`) came after the check; its test fails with the fix removed.
+
+Evidence (this session, on `ad0083f`): `npm test` passed 213 of 213; domain tests 200 of 200 and state tests 38 of 38 in UTC. `npm run build` passed with 0 errors and 0 warnings. `npm run test:browser` passed 66 of 66.
+
+Release: pull request 57 merged as `15edf00` on Michael's "merge it and deploy", after both Vercel checks passed on `ad0083f`. The production deployment (Vercel inspector `4gnMiBgRWt7UzsmEL7C2ChkXmtpo`) completed, `node scripts/verify-deployment.mjs https://bread.assemblydigital.com` passed 9 checks with 7 assets and the negative fixture rejected, and the live bundle `App.B6Vk5KL7.js` contains the new list names, notes and the 24/60/60/120 build. In a fresh headless browser on the live site, Preuss Country Bread listed Mature starter 24 g, Anita's all-purpose flour 60 g, Whole-wheat flour 60 g and Water 120 g, the autolyse and final-mix tick-offs; with a start chosen 3 hours earlier and the suggestion shown, ticking the leaven water left all 22 step times unchanged; no console errors. Michael's own browser save was not opened.
+
+Known: Sesame's "Toast the sesame seeds" step has no list. The add-in steps' lists share the final mix's name, "Add to the dough".
+
+Not verified: a real phone, or a real bake with the 264 g build.
