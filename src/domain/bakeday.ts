@@ -14,6 +14,21 @@ export function stampNow(now = Date.now()) {
 }
 
 /**
+ * How close to a step's shown time a check counts as on time: 3 minutes either way, at Michael's request on November
+ * 28, 2026. A check that close is recorded at the shown time, so a tap a minute or two off moves nothing.
+ */
+export const ON_TIME_MINUTES = 3;
+
+/**
+ * When a step checked at `now` was done: its shown time `shown` (in epoch milliseconds) if `now` is within
+ * `ON_TIME_MINUTES` of it, else `now` to the minute. Without a shown time, `now` to the minute.
+ */
+export function checkedAt(now: number, shown?: number) {
+  const at = stampNow(now);
+  return shown !== undefined && Math.abs(at - shown) <= ON_TIME_MINUTES * MINUTE ? shown : at;
+}
+
+/**
  * Moves the plan to follow the dough. Each checked step with a recorded time takes that time. Unchecked steps after
  * it keep their planned spacing from the latest checked step that moves the plan, so a late leaven moves everything
  * that follows, while a late turn moves nothing.
