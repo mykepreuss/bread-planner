@@ -1628,3 +1628,24 @@ Evidence (this session, on `b8c3e28`): `npm test` passed 214 of 214; `npm run bu
 Release: pull request 58 merged as `e3fd05e` on Michael's "Merge and deploy", after both Vercel checks passed. The production deployment (Vercel inspector `EsHiTpugucAAY74mJSLynYJS1p6t`) completed, `node scripts/verify-deployment.mjs https://bread.assemblydigital.com` passed 9 checks with 7 assets and the negative fixture rejected, and the live bundle `App.DFHKFQZm.js` contains `smallerLeaven`. In a fresh headless browser on the live site, a save rewritten to the pre-release form (no marker, House and Sesame at 28/71/71/142, Olive at 30/50/50/100) reloaded as House and Sesame 24/60/60/120, Olive 30/50/50/100, Tartine 15/100/100/200, marker saved, with the leaven step listing 24/60/60/120 g and no console errors.
 
 Not verified: Michael's own devices, which update the first time each opens the planner after this release.
+
+## Bread flour in the leaven and the final mix in prep order, November 28, 2026: released and verified live
+
+Why: Michael asked for the leaven's flours to be one checkbox, "Bread flour 120 g", with the two flours as bullets under it, and for "Mix final dough" to list the flours, salt, water and then leaven, the order he gets them ready. Branch `leaven-flour-group`, from `main` at `c041999`.
+
+Change (decisions 33 and 34 in docs/BEHAVIOUR.md):
+- `src/domain/schedule.ts`: the leaven build ticks off its flours as one, `leaven:flour`, "Bread flour" with their total and `parts` for each flour (a build with one flour, or the same flour twice, names that flour); House-method final mixes put the leaven last, in each bowl. Tartine's second addition keeps the book's order.
+- `src/components/Additions.tsx`, `src/index.css`: `parts` render as compact bullets after the label, without checkboxes.
+- `tests/baseline/app.test.ts`: the render check reads the parts and compares them with the record.
+
+Ids: the leaven's `leaven:build-flour` and `leaven:wheat`, from earlier the same day, became `leaven:flour`; a tick saved under them is no longer shown but still counts until Clear checklist.
+
+Record changes: the leaven tick-offs, and the order (only) of 91 House-method final mixes.
+
+Independent check (the verifier, on `3c532ac`, the Bread flour change): every criterion met over 576 plans (parts sum to the total, ids unique, order, one-flour and zero builds, HTML nesting, clicks on a bullet do nothing); 4 of 5 breaks caught. The fifth, a build whose two flours are the same, now has a test that catches it. The final-mix order (`e5478db`) came after the check; its tests and record were updated and the record compared field by field.
+
+Evidence (this session, on `e5478db`): `npm test` passed 214 of 214; `npm run build` passed with 0 errors and 0 warnings; `npm run test:browser` passed 66 of 66.
+
+Release: pull request 59 merged as `c92ea99` on Michael's "Merge and deploy", after both Vercel checks passed. The production deployment (Vercel inspector `GfNF9c9euQhaHMPxnmtCmHYCJ4fK`) completed, `node scripts/verify-deployment.mjs https://bread.assemblydigital.com` passed 9 checks with 7 assets and the negative fixture rejected. In a fresh headless browser on the live site (bundle `App.DvJDwkG7.js`), at 1,200 and 375 px: the leaven listed Mature starter 24 g, Bread flour 120 g with Anita's all-purpose flour 60 g and Whole-wheat flour 60 g as bullets, and Water 120 g; Mix final dough listed Rye flour 100 g, Salt 20 g, Water 100 g, Leaven 200 g; no horizontal overflow and no console errors.
+
+Not verified: a real phone, or Michael's own saved data.
