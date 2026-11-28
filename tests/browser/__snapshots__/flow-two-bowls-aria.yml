@@ -104,20 +104,20 @@
         - text: Done at
         - textbox "Date Start leaven was done": 2026-11-21
         - textbox "Time Start leaven was done": 09:40
-      - paragraph: Mix these. Keep it separate from the autolyse and cover. You use 400 g in the dough and keep 224 g. Each of the 2 bowls gets 200 g.
+      - paragraph: Mix these. Keep it separate from the autolyse and cover. You use 400 g in the dough and keep 128 g. Each of the 2 bowls gets 200 g.
       - list "Mix for the leaven":
         - listitem:
-          - checkbox "Mature starter 56 g"
-          - text: Mature starter 56 g
+          - checkbox "Mature starter 48 g"
+          - text: Mature starter 48 g
         - listitem:
-          - checkbox "Anita's all-purpose flour 142 g"
-          - text: Anita's all-purpose flour 142 g
+          - checkbox "Anita's all-purpose flour 120 g"
+          - text: Anita's all-purpose flour 120 g
         - listitem:
-          - checkbox "Whole-wheat flour 142 g"
-          - text: Whole-wheat flour 142 g
+          - checkbox "Whole-wheat flour 120 g"
+          - text: Whole-wheat flour 120 g
         - listitem:
-          - checkbox "Water 284 g"
-          - text: Water 284 g
+          - checkbox "Water 240 g"
+          - text: Water 240 g
       - paragraph:
         - strong: "Ready when:"
         - text: Use when aerated and puffy, and a spoonful floats in room-temperature water. If it sinks, allow more fermentation before mixing.

@@ -6,6 +6,7 @@ import {
   type FlourKey,
   type Recipe,
   type Settings,
+  PREVIOUS_HOUSE_BUILD,
 } from '../domain/recipes.ts';
 import { inTempRange, withReading, type BulkReading } from '../domain/bakeday.ts';
 import { extraPercent, hydrationFor, totalHydration } from '../domain/formula.ts';
@@ -213,6 +214,14 @@ function assemble(
         : [r.id, { settings: defaultSettings(r), bake: emptyBake() }];
     }),
   );
+  // Decision 32: once, a House-method build still at the old default takes the new one; any other build stays.
+  const smallerLeaven = true;
+  if (p.smallerLeaven !== true)
+    for (const r of RECIPES) {
+      const settings = recipes[r.id].settings;
+      if (r.method === 'house' && sameBuild(settings.build, PREVIOUS_HOUSE_BUILD))
+        settings.build = { ...defaultSettings(r).build };
+    }
   const named = Array.isArray(p.order)
     ? [...new Set(p.order.filter((id): id is string => typeof id === 'string' && recipeById(id) !== undefined))]
     : [];
@@ -235,9 +244,13 @@ function assemble(
       typeof p.mixCapacity === 'number' && Number.isInteger(p.mixCapacity) && p.mixCapacity >= 1 ? p.mixCapacity : 2,
     reheat: isFinite(p.reheat) && p.reheat >= 0 ? p.reheat : 30,
     tempUnit: p.tempUnit === 'C' ? 'C' : 'F',
+    smallerLeaven,
     recipes,
   };
 }
+
+const sameBuild = (a: Settings['build'], b: Settings['build']) =>
+  a.starter === b.starter && a.flour === b.flour && a.wheat === b.wheat && a.water === b.water;
 
 /** A version 5 save, upgraded. Anything that is not a version 5 save starts fresh. */
 export function fromV5(saved: unknown, now: number): PlannerState {

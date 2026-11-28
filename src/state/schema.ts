@@ -43,6 +43,12 @@ export type PlannerState = {
   mixCapacity: number;
   reheat: number;
   tempUnit: TempUnit;
+  /**
+   * Whether the House-method leaven builds saved at the old default, 28/71/71/142 g, were moved to decision 32's
+   * 24/60/60/120 g. True from the first load after that release, so it happens once and a build set back to the old
+   * numbers later is kept.
+   */
+  smallerLeaven: boolean;
   recipes: Record<string, RecipeState>;
 };
 
@@ -72,6 +78,7 @@ export function freshState(now: number): PlannerState {
     mixCapacity: 2,
     reheat: 30,
     tempUnit: 'F',
+    smallerLeaven: true,
     recipes: Object.fromEntries(RECIPES.map((r) => [r.id, { settings: defaultSettings(r), bake: emptyBake() }])),
   };
 }
