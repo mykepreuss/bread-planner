@@ -1,10 +1,10 @@
 import { defaultSettings, type FlourKey, type Settings } from '../domain/recipes.ts';
 import { hydrationFor } from '../domain/formula.ts';
 import { schedule } from '../domain/schedule.ts';
-import { retime, stampNow, withReading, type TempUnit } from '../domain/bakeday.ts';
+import { checkedAt, followDough, retime, stampNow, withReading, type TempUnit } from '../domain/bakeday.ts';
 import { suggestedStart } from '../domain/quiet.ts';
 import { clockText, dateString } from '../domain/text.ts';
-import { emptyBake, planOf, tomorrow, type Bake, type PlannerState } from './schema.ts';
+import { emptyBake, planOf, selected, tomorrow, type Bake, type PlannerState } from './schema.ts';
 
 /**
  * Every change the screen can make, as a function from one state to the next. None changes the state it is given.
@@ -210,9 +210,11 @@ export function planNextBake(state: PlannerState, now: number): PlannerState {
 }
 
 /**
- * Checks a step at `now`, rounded to the minute, or unchecks it and forgets its time. The first check of a suggested
- * plan keeps it: the bake has started at the start shown, which is the suggestion at `shownAt`, the moment the screen
- * last worked it out (`now` if not given), so a tap just after a quarter hour keeps the plan on the screen.
+ * Checks a step at `now`, rounded to the minute, or unchecks it and forgets its time. A check within 3 minutes of the
+ * step's shown time, as the plan stands with its checks, readings and the dough's estimate, is recorded at that time,
+ * so nothing moves (see `checkedAt`). The first check of a suggested plan keeps it: the bake has started at the start
+ * shown, which is the suggestion at `shownAt`, the moment the screen last worked it out (`now` if not given), so a tap
+ * just after a quarter hour keeps the plan on the screen.
  */
 export function setChecked(
   state: PlannerState,
@@ -224,10 +226,18 @@ export function setChecked(
   if (checked && suggesting(state, shownAt)) state = { ...shownState(state, shownAt), timeChosen: true };
   const bake = bakeOf(state),
     doneAt = { ...bake.doneAt };
-  if (checked) doneAt[id] = stampNow(now);
+  if (checked) doneAt[id] = checkedAt(now, shownTime(state, id));
   else delete doneAt[id];
   const others = bake.done.filter((x) => x !== id);
   return update(state, { bake: { done: checked ? [...others, id] : others, doneAt } });
+}
+
+/** A step's time as the screen shows it, before it is checked; undefined for a step the plan doesn't have. */
+function shownTime(state: PlannerState, id: string) {
+  const { bake } = selected(state),
+    others = bake.done.filter((x) => x !== id);
+  const { steps } = followDough(schedule(planOf(state)), others, bake.doneAt, bake.doughTemp, bake.bulkTemps);
+  return steps.find((s) => s.id === id)?.at.getTime();
 }
 
 /** Corrects when a checked step was done. An incomplete or impossible date or time is ignored. */
