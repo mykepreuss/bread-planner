@@ -21,11 +21,14 @@ export const ON_TIME_MINUTES = 3;
 
 /**
  * When a step checked at `now` was done: its shown time `shown` (in epoch milliseconds) if `now` is within
- * `ON_TIME_MINUTES` of it, else `now` to the minute. Without a shown time, `now` to the minute.
+ * `ON_TIME_MINUTES` of it, early or late alike, counting whole minutes with half a minute rounded away from the shown
+ * time; otherwise the shown time plus those minutes. So 3 minutes 29 seconds either way is on time and 3½ minutes
+ * is 4 minutes off, recorded to the minute. Without a shown time, `now` to the minute.
  */
 export function checkedAt(now: number, shown?: number) {
-  const at = stampNow(now);
-  return shown !== undefined && Math.abs(at - shown) <= ON_TIME_MINUTES * MINUTE ? shown : at;
+  if (shown === undefined) return stampNow(now);
+  const off = Math.sign(now - shown) * Math.round(Math.abs(now - shown) / MINUTE);
+  return Math.abs(off) <= ON_TIME_MINUTES ? shown : stampNow(shown + off * MINUTE);
 }
 
 /**
@@ -53,8 +56,8 @@ export function liveSchedule(steps: Step[], done: string[], doneAt: Record<strin
  * turns could be skipped, so an unchecked starter feed held Up next back however far the bake had gone.
  *
  * A step that `plan` starts at the same time as the latest checked one stays open, so checking Preheat first doesn't
- * pass over taking the loaves out of the fridge. The plan's times decide, not the live ones: a check-off a minute late
- * moves its own time, and an extra turn for cool dough, which isn't in the plan, can fall due at the planned preshape.
+ * pass over taking the loaves out of the fridge. The plan's times decide, not the live ones: a check-off more than 3
+ * minutes off moves its own time, and an extra turn for cool dough, which isn't in the plan, can fall due at the planned preshape.
  */
 export function skippedSteps(steps: Step[], done: string[], plan: Step[]) {
   const checked = new Set(done),

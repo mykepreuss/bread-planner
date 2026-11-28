@@ -1056,7 +1056,37 @@ test('a check within 3 minutes of its shown time is recorded at that time and mo
   // A step that moves nothing, such as a turn, is recorded at its shown time too.
   const turned = act.setChecked(mixed, 'turn1', true, planned('turn1') + 21 * MIN);
   assert.equal(selected(turned).bake.doneAt.turn1, planned('turn1') + 20 * MIN);
+  // Early and late round alike: 3½ minutes early moves the plan too.
+  assert.equal(
+    selected(act.setChecked(start, 'leaven', true, leaven - 3.5 * MIN)).bake.doneAt.leaven,
+    leaven - 4 * MIN,
+  );
+  assert.equal(selected(act.setChecked(start, 'leaven', true, leaven - 3 * MIN - 29000)).bake.doneAt.leaven, leaven);
   // Done at corrections stay exact.
   const corrected = act.setDoneAt(late, 'leaven', '2026-11-21', '09:02');
   assert.equal(selected(corrected).bake.doneAt.leaven, at(2026, 11, 21, 9, 2));
+});
+
+test('the 3-minute window uses the time the screen shows: a suggested start, and preshape moved by the dough (decision 35)', () => {
+  const MIN = 60000;
+  // A suggested plan: the first check keeps the suggestion, and a tap 2 minutes after its first step is on time.
+  const now = at(2026, 11, 21, 15, 20),
+    suggested = plan((x) => (x.timeChosen = false)),
+    feed = shownTimes(suggested, now).feed;
+  assert.notEqual(feed, schedule(planOf(suggested))[0].at.getTime(), 'the suggestion differs from the saved start');
+  const fed = act.setChecked(suggested, 'feed', true, feed + 2 * MIN, now);
+  assert.equal(selected(fed).bake.doneAt.feed, feed);
+  // Cool dough moves preshape later; a check 2 minutes after the moved time is on time there, not at the plan's time.
+  const base = plan((x) => (x.time = '09:00'));
+  const planned = (id: string) =>
+    schedule(planOf(base))
+      .find((x) => x.id === id)!
+      .at.getTime();
+  let s = act.setChecked(base, 'feed', true, planned('feed'));
+  for (const id of ['leaven', 'autolyse', 'mix', 'rest']) s = act.setChecked(s, id, true, planned(id));
+  s = act.setDoughTemp(s, 70);
+  const shape = shownTimes(s, planned('rest')).shape;
+  assert.ok(shape > planned('shape') + 10 * MIN, 'the estimate moved preshape later');
+  const shaped = act.setChecked(s, 'shape', true, shape + 2 * MIN);
+  assert.equal(selected(shaped).bake.doneAt.shape, shape);
 });
