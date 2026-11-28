@@ -377,6 +377,10 @@ test('leaven steps list the scaled build and what is kept, for every recipe', ()
   const white = plan('house', (s) => (s.build = { ...s.build, wheat: 0 }));
   assert.deepEqual(ticks(white, 'leaven')[1], ["Anita's all-purpose flour", 60]);
   assert.equal(parts(white), undefined);
+  // A build whose two flours are the same, whole wheat, lists it once with the total.
+  const allWheat = { ...plan('house'), recipe: { ...recipeById('house')!, buildFlour: 'wheat' as const } };
+  assert.deepEqual(ticks(allWheat, 'leaven')[1], ['Whole-wheat flour', 120]);
+  assert.equal(parts(allWheat), undefined);
   assert.equal(
     note(plan('tartine'), 'leaven'),
     'Stir the starter into the water, then add the flours. Cover at room temperature. You use 200 g in the dough and keep 215 g.',

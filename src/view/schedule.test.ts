@@ -175,7 +175,7 @@ test("the live schedule keeps the final mix's tick-offs through checks, a late s
     mix = v.steps.find((step) => step.id === 'mix')!;
   assert.deepEqual(
     mix.additions?.map((a) => a.id),
-    ['mix:rye-flour', 'mix:leaven', 'mix:salt', 'mix:water'],
+    ['mix:rye-flour', 'mix:salt', 'mix:water', 'mix:leaven'],
   );
   assert.deepEqual(v.bake.added, ['mix:salt']);
   // A tick alone changes no step's time, state or the count of steps checked.

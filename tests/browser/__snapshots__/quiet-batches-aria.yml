@@ -143,42 +143,42 @@
           - checkbox "Rye flour 83.3 g"
           - text: Rye flour 83.3 g
         - listitem:
-          - checkbox "Leaven 166.7 g"
-          - text: Leaven 166.7 g
-        - listitem:
           - checkbox "Salt 16.7 g"
           - text: Salt 16.7 g
         - listitem:
           - checkbox "Water 83.3 g"
           - text: Water 83.3 g
+        - listitem:
+          - checkbox "Leaven 166.7 g"
+          - text: Leaven 166.7 g
       - paragraph: Bowl 2
       - list "Add to bowl 2":
         - listitem:
           - checkbox "Rye flour 83.3 g"
           - text: Rye flour 83.3 g
         - listitem:
-          - checkbox "Leaven 166.7 g"
-          - text: Leaven 166.7 g
-        - listitem:
           - checkbox "Salt 16.7 g"
           - text: Salt 16.7 g
         - listitem:
           - checkbox "Water 83.3 g"
           - text: Water 83.3 g
+        - listitem:
+          - checkbox "Leaven 166.7 g"
+          - text: Leaven 166.7 g
       - paragraph: Bowl 3
       - list "Add to bowl 3":
         - listitem:
           - checkbox "Rye flour 83.3 g"
           - text: Rye flour 83.3 g
         - listitem:
-          - checkbox "Leaven 166.7 g"
-          - text: Leaven 166.7 g
-        - listitem:
           - checkbox "Salt 16.7 g"
           - text: Salt 16.7 g
         - listitem:
           - checkbox "Water 83.3 g"
           - text: Water 83.3 g
+        - listitem:
+          - checkbox "Leaven 166.7 g"
+          - text: Leaven 166.7 g
       - text: Next step in 15 min
       - checkbox "Complete Start bulk fermentation"
       - time: 10:16 AM

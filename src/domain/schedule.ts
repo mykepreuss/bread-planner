@@ -463,7 +463,12 @@ export function schedule(input: PlanInput): Step[] {
       additionsFor('autolyse', r.initial, bowls),
     );
     let at = h.leaven;
-    const added = additionsFor('mix', r.final, bowls);
+    // In the order Michael gets them ready to mix (November 28, 2026): the flours, the salt, the water, then the leaven.
+    const leavenLast = [
+      ...r.final.filter(([name]) => name !== 'Leaven used'),
+      ...r.final.filter(([name]) => name === 'Leaven used'),
+    ];
+    const added = additionsFor('mix', leavenLast, bowls);
     push(
       'mix',
       'mix',

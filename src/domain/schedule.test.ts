@@ -345,14 +345,15 @@ test('no plan has a cooling mark: each batch ends when it comes out of the oven 
       }
 });
 
-test('the House final mix lists rye flour, leaven, salt and water as separate tick-offs, with the weights out of its note (Michael, November 22, 2026)', () => {
+test('the House final mix lists rye flour, salt, water and leaven as separate tick-offs, with the weights out of its note (Michael, November 22 and 28, 2026)', () => {
   const steps = schedule(plan('house')),
     mix = find(steps, 'mix');
+  // In the order they are got ready to mix: the flours, the salt, the water, then the leaven.
   assert.deepEqual(mix.additions, [
     { id: 'mix:rye-flour', name: 'Rye flour', grams: 100 },
-    { id: 'mix:leaven', name: 'Leaven', grams: 200 },
     { id: 'mix:salt', name: 'Salt', grams: 20 },
     { id: 'mix:water', name: 'Water', grams: 100 },
+    { id: 'mix:leaven', name: 'Leaven', grams: 200 },
   ]);
   assert.equal(mix.note, 'Add these after the autolyse. Mix until incorporated.');
   // The leaven build and the autolyse have their own tick-offs too (Michael, November 28, 2026); no other step does.
@@ -366,9 +367,9 @@ test('the House final mix lists rye flour, leaven, salt and water as separate ti
     three.map((a) => [a.id, Math.round(a.grams! * 1e6) / 1e6]),
     [
       ['mix:rye-flour', 150],
-      ['mix:leaven', 300],
       ['mix:salt', 30],
       ['mix:water', 150],
+      ['mix:leaven', 300],
     ],
   );
 });
@@ -378,7 +379,7 @@ test('an ingredient the recipe has none of gets no tick-off, and a final mix wit
     noRye = find(schedule(plan('house', {}, { flours: { ...house.defaults.flours, rye: 0 } })), 'mix');
   assert.deepEqual(
     noRye.additions!.map((a) => a.id),
-    ['mix:leaven', 'mix:salt', 'mix:water'],
+    ['mix:salt', 'mix:water', 'mix:leaven'],
   );
   const noSalt = find(schedule(plan('house', {}, { salt: 0, held: 0 })), 'mix');
   assert.deepEqual(
@@ -445,13 +446,13 @@ test('a doubled batch is mixed in 2 bowls and a tripled one in 3, each with its 
     step('mix').additions!.map((a) => `${a.bowl} ${a.id} ${a.name} ${Math.round(a.grams! * 1e6) / 1e6}`),
     [
       '1 mix:1:rye-flour Rye flour 100',
-      '1 mix:1:leaven Leaven 200',
       '1 mix:1:salt Salt 20',
       '1 mix:1:water Water 100',
+      '1 mix:1:leaven Leaven 200',
       '2 mix:2:rye-flour Rye flour 100',
-      '2 mix:2:leaven Leaven 200',
       '2 mix:2:salt Salt 20',
       '2 mix:2:water Water 100',
+      '2 mix:2:leaven Leaven 200',
     ],
   );
   assert.equal(
