@@ -438,7 +438,7 @@ test('a doubled batch is mixed in 2 bowls and a tripled one in 3, each with its 
   // The leaven is built once, whatever the number of bowls.
   assert.deepEqual(
     step('leaven').additions!.map((a) => `${a.id} ${Math.round(a.grams!)}`),
-    ['leaven:starter 48', 'leaven:build-flour 120', 'leaven:wheat 120', 'leaven:water 240'],
+    ['leaven:starter 48', 'leaven:flour 240', 'leaven:water 240'],
   );
   assert.equal(step('mix').note, 'Add these to each bowl after the autolyse. Mix until incorporated.');
   assert.deepEqual(

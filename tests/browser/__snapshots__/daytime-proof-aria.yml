@@ -80,11 +80,11 @@
           - checkbox "Mature starter 24 g"
           - text: Mature starter 24 g
         - listitem:
-          - checkbox "Anita's all-purpose flour 60 g"
-          - text: Anita's all-purpose flour 60 g
-        - listitem:
-          - checkbox "Whole-wheat flour 60 g"
-          - text: Whole-wheat flour 60 g
+          - checkbox "Bread flour 120 g"
+          - text: Bread flour 120 g
+          - 'list "Bread flour: what it is made of"':
+            - listitem: Anita's all-purpose flour 60 g
+            - listitem: Whole-wheat flour 60 g
         - listitem:
           - checkbox "Water 120 g"
           - text: Water 120 g

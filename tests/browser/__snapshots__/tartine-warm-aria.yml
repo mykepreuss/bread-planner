@@ -21,11 +21,11 @@
           - checkbox "Water 100 g"
           - text: Water 100 g
         - listitem:
-          - checkbox "White-bread flour 50 g"
-          - text: White-bread flour 50 g
-        - listitem:
-          - checkbox "Whole-wheat flour 50 g"
-          - text: Whole-wheat flour 50 g
+          - checkbox "Bread flour 100 g"
+          - text: Bread flour 100 g
+          - 'list "Bread flour: what it is made of"':
+            - listitem: White-bread flour 50 g
+            - listitem: Whole-wheat flour 50 g
       - paragraph:
         - strong: "Ready when:"
         - text: Use when aerated and puffy, and a spoonful floats in room-temperature water. If it sinks, allow more fermentation before mixing.
@@ -93,11 +93,11 @@
           - checkbox "Water 100 g"
           - text: Water 100 g
         - listitem:
-          - checkbox "White-bread flour 50 g"
-          - text: White-bread flour 50 g
-        - listitem:
-          - checkbox "Whole-wheat flour 50 g"
-          - text: Whole-wheat flour 50 g
+          - checkbox "Bread flour 100 g"
+          - text: Bread flour 100 g
+          - 'list "Bread flour: what it is made of"':
+            - listitem: White-bread flour 50 g
+            - listitem: Whole-wheat flour 50 g
       - paragraph:
         - strong: "Ready when:"
         - text: Use when aerated and puffy, and a spoonful floats in room-temperature water. If it sinks, allow more fermentation before mixing.
