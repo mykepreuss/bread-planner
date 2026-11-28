@@ -1649,3 +1649,21 @@ Evidence (this session, on `e5478db`): `npm test` passed 214 of 214; `npm run bu
 Release: pull request 59 merged as `c92ea99` on Michael's "Merge and deploy", after both Vercel checks passed. The production deployment (Vercel inspector `GfNF9c9euQhaHMPxnmtCmHYCJ4fK`) completed, `node scripts/verify-deployment.mjs https://bread.assemblydigital.com` passed 9 checks with 7 assets and the negative fixture rejected. In a fresh headless browser on the live site (bundle `App.DvJDwkG7.js`), at 1,200 and 375 px: the leaven listed Mature starter 24 g, Bread flour 120 g with Anita's all-purpose flour 60 g and Whole-wheat flour 60 g as bullets, and Water 120 g; Mix final dough listed Rye flour 100 g, Salt 20 g, Water 100 g, Leaven 200 g; no horizontal overflow and no console errors.
 
 Not verified: a real phone, or Michael's own saved data.
+
+## A check within 3 minutes is on time, November 28, 2026: released and verified live
+
+Why: Michael asked that a step checked within 3 minutes either way of its time not change the time. A check recorded its minute, so a step that moves the plan moved every later step by a minute or two, and Up next said "Running 2 min behind plan". Branch `check-within-three-minutes`, from `main` at `276e527`.
+
+Change (decision 35 in docs/BEHAVIOUR.md):
+- `src/domain/bakeday.ts`: `ON_TIME_MINUTES = 3` and `checkedAt(now, shown)`. The difference from the shown time rounds half a minute away from it, early or late alike; within 3 minutes the shown time is recorded, otherwise the shown time plus those minutes, to the minute.
+- `src/state/actions.ts`: `setChecked` takes the step's shown time from the plan as it stands (after a suggested start is kept, with earlier checks, readings and the dough's estimate, via `followDough`). Every step; Done at corrections stay exact.
+
+Record: unchanged (its plans load saved check times); the browser record unchanged.
+
+Independent check (the verifier, on `f0f4abf`): behaviour right in about 34,000 probed checks (suggested starts, the skip question, preshape moved by the dough, extra turns, Tartine, oven batches, rechecks); 3 of 5 breaks caught. Fixed in `64f6cef` without a re-check, under relaxed verification: early and late round alike (3½ minutes early had counted as on time); tests for a suggested start and a dough-moved preshape, which now catch the two escaped breaks; a stale comment. Left: a check made while a plan-card field has focus can judge against the suggestion, a timing quirk that predates this.
+
+Evidence (this session, on `64f6cef`): `npm test` passed 216 of 216; `npm run build` 0 errors, 0 warnings; `npm run test:browser` 66 of 66.
+
+Release: pull request 60 merged as `1d87bad` on Michael's "Merge and deploy", after the Vercel preview passed on `64f6cef`. The production deployment (Vercel inspector `BQCSCAgJZqpHBFSQAGdq3btyTDPz`) completed, and `node scripts/verify-deployment.mjs https://bread.assemblydigital.com` passed 9 checks with 7 assets and the negative fixture rejected (bundle `App.B_rnQeWq.js`). On the live site, in a fresh headless browser with a set clock (feed checked on time, leaven shown at 8:15): taps at 8:12, 8:17 and 8:18 recorded 8:15 with Mix at 13:15 and no "behind" message; 8:19 and 8:20 recorded their minute and moved Mix to 13:19 and 13:20 with the message; no console errors.
+
+Not verified: a real phone, or a real bake.
