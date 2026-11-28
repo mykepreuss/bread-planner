@@ -1609,3 +1609,22 @@ Release: pull request 57 merged as `15edf00` on Michael's "merge it and deploy",
 Known: Sesame's "Toast the sesame seeds" step has no list. The add-in steps' lists share the final mix's name, "Add to the dough".
 
 Not verified: a real phone, or a real bake with the 264 g build.
+
+## Saved Preuss leaven builds updated, November 28, 2026: released and verified live
+
+Why: after the tick-offs release, Michael found the leaven still at 28/71/71/142 g. Decision 32 had changed only the default, and every saved recipe keeps its own build, so his Preuss Country Bread, Olive and Sesame kept the old one. Branch `update-saved-leaven-build`, from `main` at `94f0e54`.
+
+Change (decision 32 and Saved data in docs/BEHAVIOUR.md):
+- `src/state/load.ts`: on loading a save without `smallerLeaven: true`, a House-method build at exactly 28/71/71/142 g becomes 24/60/60/120 g; any other build, and every Tartine build, stays. Nothing else in the recipe or its bake changes. Version 5 saves upgrade the same way.
+- `src/state/schema.ts`: the save gains `smallerLeaven`, true from a new planner and after any load; the app saves on load, so the update runs once. A build set back to 28/71/71/142 g later is kept.
+- `src/domain/recipes.ts`: `PREVIOUS_HOUSE_BUILD`.
+
+Record changes: 18 saved-data cases changed, only in the House build (28/71/71/142 to 24/60/60/120); the browser record's House screens and flows changed only in the leaven build lines.
+
+Independent check (the verifier, on `b8c3e28`): passed every point. A built app loaded an old v6 save with nothing changed and stored the marker and the new builds; the old build written back with the marker was kept; no action drops the marker; 4 of 4 deliberate breaks were caught. It noted that a corrupted save with a string or missing build field gets a mixed build that is left alone, as `main` already did.
+
+Evidence (this session, on `b8c3e28`): `npm test` passed 214 of 214; `npm run build` passed with 0 errors and 0 warnings; `npm run test:browser` passed 66 of 66. Michael's in-app browser save on the dev server, after a reload: House, Olive and Sesame at 24/60/60/120, Tartine at 15/100/100/200, the marker saved.
+
+Release: pull request 58 merged as `e3fd05e` on Michael's "Merge and deploy", after both Vercel checks passed. The production deployment (Vercel inspector `EsHiTpugucAAY74mJSLynYJS1p6t`) completed, `node scripts/verify-deployment.mjs https://bread.assemblydigital.com` passed 9 checks with 7 assets and the negative fixture rejected, and the live bundle `App.DFHKFQZm.js` contains `smallerLeaven`. In a fresh headless browser on the live site, a save rewritten to the pre-release form (no marker, House and Sesame at 28/71/71/142, Olive at 30/50/50/100) reloaded as House and Sesame 24/60/60/120, Olive 30/50/50/100, Tartine 15/100/100/200, marker saved, with the leaven step listing 24/60/60/120 g and no console errors.
+
+Not verified: Michael's own devices, which update the first time each opens the planner after this release.
