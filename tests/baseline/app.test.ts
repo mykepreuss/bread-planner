@@ -56,6 +56,16 @@ const ms = (stamp: string) => {
 
 /** A mixing step's tick-offs as rendered: whether each is ticked, its id, name and weight. Null when there is no list. */
 function ticks(html: string) {
+  // A tick-off's parts, such as the leaven's two flours, are a list inside its item: read them out first, by marker.
+  const partLists: string[] = [];
+  html = html.replace(/<ul class="addition-parts"[^>]*>([\s\S]*?)<\/ul>/g, (_, inner: string) => {
+    partLists.push(
+      [...inner.matchAll(/<li class="addition-part">([^<]*)<span class="addition-weight">([^<]*)<\/span><\/li>/g)]
+        .map((m) => `${unescape(m[1].trim())} ${m[2]}`)
+        .join('; '),
+    );
+    return `<parts ${partLists.length - 1}>`;
+  });
   const lists = [...html.matchAll(/<ul class="additions"[^>]*>([\s\S]*?)<\/ul>/g)].map((m) => m[1]);
   return lists.length === 0
     ? null
@@ -63,17 +73,17 @@ function ticks(html: string) {
         list
           .split('<li>')
           .slice(1)
-          .map(
-            (li) =>
-              `${/aria-checked="true"/.test(li) ? 'ticked' : 'not ticked'} ${first(li, /id="[a-z]+-add-([^"]+)"/)}: ${first(li, /<label[^>]*>([^<]*)</)} ${first(li, /class="addition-weight">([^<]*)</)}`,
-          ),
+          .map((li) => {
+            const parts = li.match(/<parts (\d+)>/);
+            return `${/aria-checked="true"/.test(li) ? 'ticked' : 'not ticked'} ${first(li, /id="[a-z]+-add-([^"]+)"/)}: ${first(li, /<label[^>]*>([^<]*)</)} ${first(li, /class="addition-weight">([^<]*)</)}${parts ? ` [${partLists[Number(parts[1])]}]` : ''}`;
+          }),
       );
 }
 /** The same for a recorded step. */
 const recordedTicks = (s: Recorded['steps'][number]) =>
   s.additions?.map(
     (a) =>
-      `${a.ticked ? 'ticked' : 'not ticked'} ${a.id.replaceAll(':', '-')}: ${a.name} ${'measure' in a ? a.measure : `${g(a.grams)} g`}`,
+      `${a.ticked ? 'ticked' : 'not ticked'} ${a.id.replaceAll(':', '-')}: ${a.name} ${'measure' in a ? a.measure : `${g(a.grams)} g`}${'parts' in a && a.parts ? ` [${a.parts.map((x) => `${x.name} ${g(x.grams)} g`).join('; ')}]` : ''}`,
   ) ?? null;
 
 /** What the rendered Schedule tab shows. */

@@ -33,9 +33,10 @@ export type Phase = 'room' | 'cold' | 'oven';
  * Something that goes into the dough at a mixing step, ticked off on its own so none is left out. A saved bake keeps
  * the `id`: `mix:salt` with one mixing bowl, and `mix:1:salt`, `mix:2:salt` and so on with several, each with its
  * `bowl` number. It is weighed in `grams`, or for an add-in the book measures by volume, such as olives, has the
- * book's `measure`, such as "3 cups".
+ * book's `measure`, such as "3 cups". `parts` are what a weighed addition is made of, listed under it without tick-offs
+ * of their own, such as the leaven build's two flours under "Bread flour".
  */
-export type Addition = { id: string; name: string; bowl?: number } & (
+export type Addition = { id: string; name: string; bowl?: number; parts?: { name: string; grams: number }[] } & (
   { grams: number; measure?: undefined } | { measure: string; grams?: undefined }
 );
 
@@ -203,20 +204,29 @@ function leavenNote(recipe: Recipe, r: Formula, bowls: number) {
 
 /**
  * The leaven build as tick-offs, made once whatever the number of bowls, in the order it goes in: a Tartine build
- * disperses the starter in the water before the flours. Michael's request on November 28, 2026: the build and the
- * autolyse list their ingredients like the final mix. The ids are fixed, so a recipe whose build flour is whole wheat
- * still has one tick-off per part.
+ * disperses the starter in the water before the flours. Michael's requests on November 28, 2026: the build and the
+ * autolyse list their ingredients like the final mix, and the build's flours are one tick-off, "Bread flour" with
+ * their total, with each flour listed under it. A build with one flour, or the same flour twice, lists that flour.
  */
 function leavenAdditions(recipe: Recipe, r: Formula): Addition[] {
   const [starter, flour, wheat, water] = r.madeParts;
-  const parts: [string, string, number][] = [
-    ['starter', 'Mature starter', starter],
-    ['build-flour', FLOUR_NAMES[recipe.buildFlour], flour],
-    ['wheat', FLOUR_NAMES.wheat, wheat],
-    ['water', 'Water', water],
-  ];
-  if (recipe.method === 'tartine') parts.splice(1, 0, parts.pop()!);
-  return parts.filter(([, , grams]) => grams > 0).map(([key, name, grams]) => ({ id: `leaven:${key}`, name, grams }));
+  const flours = [
+    { name: FLOUR_NAMES[recipe.buildFlour], grams: flour },
+    { name: FLOUR_NAMES.wheat, grams: wheat },
+  ].filter((f) => f.grams > 0);
+  const total = flour + wheat,
+    oneFlour = new Set(flours.map((f) => f.name)).size === 1;
+  const flourTick: Addition | null = !flours.length
+    ? null
+    : oneFlour
+      ? { id: 'leaven:flour', name: flours[0].name, grams: total }
+      : { id: 'leaven:flour', name: 'Bread flour', grams: total, parts: flours };
+  const starterTick: Addition | null =
+      starter > 0 ? { id: 'leaven:starter', name: 'Mature starter', grams: starter } : null,
+    waterTick: Addition | null = water > 0 ? { id: 'leaven:water', name: 'Water', grams: water } : null;
+  const ordered: (Addition | null)[] =
+    recipe.method === 'tartine' ? [starterTick, waterTick, flourTick] : [starterTick, flourTick, waterTick];
+  return ordered.filter((a): a is Addition => a !== null);
 }
 
 /** House turns: the first three are vigorous double rounds that build gluten early; the rest are a single round. */
@@ -453,7 +463,12 @@ export function schedule(input: PlanInput): Step[] {
       additionsFor('autolyse', r.initial, bowls),
     );
     let at = h.leaven;
-    const added = additionsFor('mix', r.final, bowls);
+    // In the order Michael gets them ready to mix (November 28, 2026): the flours, the salt, the water, then the leaven.
+    const leavenLast = [
+      ...r.final.filter(([name]) => name !== 'Leaven used'),
+      ...r.final.filter(([name]) => name === 'Leaven used'),
+    ];
+    const added = additionsFor('mix', leavenLast, bowls);
     push(
       'mix',
       'mix',

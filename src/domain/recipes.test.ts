@@ -311,6 +311,11 @@ test('recipe schedule descriptions follow the selected flours and quantities', (
   ]);
 });
 
+/** The leaven's flour tick-off's parts. */
+const parts = (input: Parameters<typeof schedule>[0]) =>
+  schedule(input)
+    .find((s) => s.id === 'leaven')!
+    .additions!.find((a) => a.id === 'leaven:flour')?.parts;
 /** A step's tick-offs as name and whole grams. */
 const ticks = (input: Parameters<typeof schedule>[0], id: string) =>
   schedule(input)
@@ -338,11 +343,15 @@ test('arithmetic noise never reports a leaven shortfall, while real deficits sti
 test('leaven steps list the scaled build and what is kept, for every recipe', () => {
   // The House build and autolyse are tick-offs, like the final mix (Michael, November 28, 2026).
   const house = note(plan('house'), 'leaven');
+  // The build's flours are one tick-off, with each flour listed under it (Michael, November 28, 2026).
   assert.deepEqual(ticks(plan('house'), 'leaven'), [
     ['Mature starter', 24],
-    ["Anita's all-purpose flour", 60],
-    ['Whole-wheat flour', 60],
+    ['Bread flour', 120],
     ['Water', 120],
+  ]);
+  assert.deepEqual(parts(plan('house')), [
+    { name: "Anita's all-purpose flour", grams: 60 },
+    { name: 'Whole-wheat flour', grams: 60 },
   ]);
   assert.equal(
     house,
@@ -358,9 +367,20 @@ test('leaven steps list the scaled build and what is kept, for every recipe', ()
   assert.deepEqual(ticks(plan('tartine'), 'leaven'), [
     ['Mature starter', 15],
     ['Water', 200],
-    ['White-bread flour', 100],
-    ['Whole-wheat flour', 100],
+    ['Bread flour', 200],
   ]);
+  assert.deepEqual(parts(plan('tartine')), [
+    { name: 'White-bread flour', grams: 100 },
+    { name: 'Whole-wheat flour', grams: 100 },
+  ]);
+  // A build with one flour lists it by name, without parts.
+  const white = plan('house', (s) => (s.build = { ...s.build, wheat: 0 }));
+  assert.deepEqual(ticks(white, 'leaven')[1], ["Anita's all-purpose flour", 60]);
+  assert.equal(parts(white), undefined);
+  // A build whose two flours are the same, whole wheat, lists it once with the total.
+  const allWheat = { ...plan('house'), recipe: { ...recipeById('house')!, buildFlour: 'wheat' as const } };
+  assert.deepEqual(ticks(allWheat, 'leaven')[1], ['Whole-wheat flour', 120]);
+  assert.equal(parts(allWheat), undefined);
   assert.equal(
     note(plan('tartine'), 'leaven'),
     'Stir the starter into the water, then add the flours. Cover at room temperature. You use 200 g in the dough and keep 215 g.',

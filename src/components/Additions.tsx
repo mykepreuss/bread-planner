@@ -28,6 +28,15 @@ function List({
               {a.name}{' '}
               <span className="addition-weight">{a.measure === undefined ? `${g(a.grams)} g` : a.measure}</span>
             </Label>
+            {a.parts && (
+              <ul className="addition-parts" aria-label={`${a.name}: what it is made of`}>
+                {a.parts.map((p) => (
+                  <li className="addition-part" key={p.name}>
+                    {p.name} <span className="addition-weight">{g(p.grams)} g</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </li>
         );
       })}
