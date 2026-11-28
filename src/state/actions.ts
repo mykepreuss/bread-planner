@@ -236,8 +236,15 @@ export function setDoneAt(state: PlannerState, id: string, date: string, hhmm: s
   return t === null ? state : update(state, { bake: { doneAt: { ...bakeOf(state).doneAt, [id]: t } } });
 }
 
-/** Ticks or unticks one addition of a mixing step, such as the salt. It records no time and moves nothing. */
-export function setAdded(state: PlannerState, id: string, added: boolean): PlannerState {
+/**
+ * Ticks or unticks one addition of a mixing step, such as the salt. It records no time and moves nothing. A tick
+ * begins the bake, so the first one on a suggested plan keeps it as shown at `shownAt`, as `setChecked` does: ticking
+ * the leaven or autolyse before any step is checked would otherwise drop the suggestion for a start already passed,
+ * and every step would move (Michael, November 28, 2026).
+ */
+export function setAdded(state: PlannerState, id: string, added: boolean, shownAt?: number): PlannerState {
+  if (added && shownAt !== undefined && suggesting(state, shownAt))
+    state = { ...shownState(state, shownAt), timeChosen: true };
   const others = bakeOf(state).added.filter((x) => x !== id);
   return update(state, { bake: { added: added ? [...others, id] : others } });
 }

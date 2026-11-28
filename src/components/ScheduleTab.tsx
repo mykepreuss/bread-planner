@@ -79,7 +79,8 @@ export function ScheduleTab({ onViewIngredients }: { onViewIngredients: () => vo
     update((s) => act.setChecked(s, id, checked, at, now));
   };
   const onUnit = (u: TempUnit) => update((s) => act.setTempUnit(s, u));
-  const onAdded = (id: string, added: boolean) => update((s) => act.setAdded(s, id, added));
+  // A tick on a suggested plan keeps it as shown, as a check does.
+  const onAdded = (id: string, added: boolean) => update((s) => act.setAdded(s, id, added, now));
   const afterMixField = (id: string) => (
     <DoughTemperature
       id={id}
