@@ -970,3 +970,55 @@ test('checking the autolyse, early, on time or late, moves no step after it, wit
         assert.deepEqual(after, before, `${recipe}, leaven ${leaven}, autolyse ${off} minutes off`);
       }
 });
+
+test('a saved House-method build at the old default takes the new one once, and any other build stays (decision 32)', () => {
+  const OLD = { starter: 28, flour: 71, wheat: 71, water: 142 },
+    NEW = { starter: 24, flour: 60, wheat: 60, water: 120 },
+    custom = { starter: 30, flour: 50, wheat: 50, water: 100 };
+  /** A version 6 save from before decision 32: no marker, House and Sesame at the old default, Olive custom. */
+  const before = () => {
+    const raw = JSON.parse(serialize(freshState(NOW)));
+    delete raw.plan.smallerLeaven;
+    raw.plan.recipes.house.settings.build = { ...OLD };
+    raw.plan.recipes.sesame.settings.build = { ...OLD };
+    raw.plan.recipes.olive.settings.build = { ...custom };
+    // A Tartine recipe with the House numbers is not a House-method build, so it stays.
+    raw.plan.recipes.tartine.settings.build = { ...OLD };
+    return raw;
+  };
+  const loaded = fromV6(before(), NOW)!;
+  assert.deepEqual(loaded.recipes.house.settings.build, NEW);
+  assert.deepEqual(loaded.recipes.sesame.settings.build, NEW);
+  assert.deepEqual(loaded.recipes.olive.settings.build, custom);
+  assert.deepEqual(loaded.recipes.tartine.settings.build, OLD);
+  assert.equal(loaded.smallerLeaven, true);
+  // Only the build changes: the rest of the recipe and its bake load as saved.
+  const raw = before();
+  raw.plan.recipes.house.settings.hydration = 80;
+  raw.plan.recipes.house.bake.added = ['leaven:water'];
+  const house = fromV6(raw, NOW)!.recipes.house;
+  assert.equal(house.settings.hydration, 80);
+  assert.deepEqual(house.bake.added, ['leaven:water']);
+  // Once saved with the marker, the old numbers set on purpose are kept.
+  const again = JSON.parse(serialize(loaded));
+  assert.equal(again.plan.smallerLeaven, true);
+  again.plan.recipes.house.settings.build = { ...OLD };
+  assert.deepEqual(fromV6(again, NOW)!.recipes.house.settings.build, OLD);
+  // A version 5 save is upgraded the same way, through loadState.
+  const v5 = loadState(
+    storage({
+      [STORAGE_V5]: JSON.stringify({
+        version: 5,
+        plan: {
+          recipe: 'house',
+          recipes: { house: { params: { buildSeed: 28, buildBread: 71, buildWheat: 71, buildWater: 142 } } },
+        },
+      }),
+    }),
+    NOW,
+  );
+  assert.deepEqual(v5.recipes.house.settings.build, NEW);
+  // A new planner has the marker and the new build.
+  assert.equal(freshState(NOW).smallerLeaven, true);
+  assert.deepEqual(freshState(NOW).recipes.house.settings.build, NEW);
+});

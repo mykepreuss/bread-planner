@@ -98,6 +98,8 @@ const share = (part: number, whole: number) => (part / whole) * 100;
  * about 24 g), so it rises on the same timing. It makes 264 g; the dough uses 200 g and 64 g is kept.
  */
 const houseBuild = { starter: 24, flour: 60, wheat: 60, water: 120 };
+/** The House leaven build before decision 32. A saved build still at it is updated once, as it loads (see load.ts). */
+export const PREVIOUS_HOUSE_BUILD = Object.freeze({ starter: 28, flour: 71, wheat: 71, water: 142 });
 /**
  * Preuss House's defaults, for two loaves: 800 g Anita's, 100 g whole wheat, 100 g rye; 780 g water with 100 g held
  * back; 200 g leaven; 20 g salt; 2,000 g of dough. Olive and Sesame use them too (decision 16).
