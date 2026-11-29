@@ -491,15 +491,18 @@ test('a step the plan starts at the same time as the furthest checked one stays 
   const turns = ['turn1', 'turn2', 'turn3', 'turn4', 'turn5', 'turn6', 'turn7'],
     toFridge = ['feed', 'leaven', 'autolyse', 'mix', 'rest', ...turns, 'shape', 'bench1', 'fold', 'basket', 'fridge'];
   const at = (list: Step[], id: string) => list.find((s) => s.id === id)!.at.getTime();
-  assert.equal(at(steps, 'warmup'), at(steps, 'preheat'), 'the loaves come out of the fridge as the oven preheats');
+  // The loaves come out of the fridge 5 minutes before the bake, an hour into the preheat (decision 38).
+  assert.equal(at(steps, 'warmup'), at(steps, 'covered') - 5 * 60000, 'the loaves come out just before the bake');
+  assert.equal(at(steps, 'preheat'), at(steps, 'covered') - 60 * 60000, 'the oven preheats for an hour');
+  assert.deepEqual(skippedSteps(steps, ['preheat'], steps), toFridge, 'Preheat checked first passes the fridge step');
   assert.deepEqual(
-    skippedSteps(steps, ['preheat'], steps),
-    toFridge,
-    'Preheat checked first leaves the fridge step open',
+    skippedSteps(steps, ['warmup'], steps),
+    [...toFridge, 'preheat'],
+    'taking the loaves out passes the preheat',
   );
   assert.deepEqual(
     skippedSteps(steps, ['covered'], steps),
-    [...toFridge, 'warmup', 'preheat'],
+    [...toFridge, 'preheat', 'warmup'],
     'a later check passes both',
   );
   assert.equal(at(tartine, 'mix'), at(tartine, 'rest'));
@@ -508,9 +511,18 @@ test('a step the plan starts at the same time as the furthest checked one stays 
     ['leaven', 'autolyse'],
     'warm bulk checked first leaves the salt step open',
   );
-  // The plan's times decide, not the live ones: Preheat checked late, at 8:05, still starts with the fridge step.
-  const live = steps.map((s) => (s.id === 'preheat' ? { ...s, at: new Date(s.at.getTime() + 15 * 60000) } : s));
-  assert.deepEqual(skippedSteps(live, ['preheat'], steps), toFridge);
+  // Four loaves, two at once, with no reheat: batch 1 out, the reheat and batch 2's bake start together.
+  const four = plan('house', {
+      settings: { ...defaultSettings(recipeById('house')!), count: 4 },
+      ovenCapacity: 2,
+      reheat: 0,
+    }),
+    fourIds = four.map((s) => s.id),
+    beforeOut = fourIds.slice(0, fourIds.indexOf('out-1'));
+  assert.deepEqual([at(four, 'reheat-2'), at(four, 'covered-2')], [at(four, 'out-1'), at(four, 'out-1')]);
+  // The plan's times decide, not the live ones: batch 2's bake checked 15 minutes late still starts with batch 1 out.
+  const live = four.map((s) => (s.id === 'covered-2' ? { ...s, at: new Date(s.at.getTime() + 15 * 60000) } : s));
+  assert.deepEqual(skippedSteps(live, ['covered-2'], four), beforeOut, 'batch 1 out and the reheat stay open');
   // A step that isn't in the plan, such as an extra turn for cool dough, starts with nothing.
   const shape = steps.findIndex((s) => s.id === 'shape'),
     extra = { ...steps[shape - 1], id: 'turn8', title: 'Turn 8', turn: 8, at: steps[shape].at },
@@ -528,23 +540,26 @@ test('a step the plan starts at the same time as the furthest checked one stays 
     ['feed', 'leaven', 'autolyse', 'mix', 'rest', 'turn8'],
     'turn 9 checked before turn 8 skips turn 8',
   );
-  // The step furthest along sets the shared time, not the one checked last: Basket rest checked late, after Preheat.
+  // The step furthest along sets the shared time, not the one checked last: batch 2's take-out checked late, after
+  // its bake.
   assert.deepEqual(
-    skippedSteps(steps, ['preheat', 'basket'], steps),
-    toFridge.filter((id) => id !== 'basket'),
-    'a late check of an earlier step leaves the fridge step open',
+    skippedSteps(four, ['covered-2', 'warmup-2'], four),
+    beforeOut.filter((id) => id !== 'warmup-2'),
+    'a late check of an earlier step leaves batch 1 out and the reheat open',
   );
 });
 
 test('a group of three steps the plan starts together stays open when the last of them is checked first', () => {
-  // Four loaves, two at once, with no reheat: batch 1 comes out, the oven reheats and batch 2 goes in at 9:33.
+  // Four loaves, two at once, with no reheat: batch 1 comes out, the oven reheats and batch 2 goes in at 9:33. Batch 2
+  // came out of the fridge 5 minutes before (decision 38).
   const house = recipeById('house')!,
     steps = plan('house', { settings: { ...defaultSettings(house), count: 4 }, ovenCapacity: 2, reheat: 0 });
   const at = (id: string) => steps.find((s) => s.id === id)!.at.getTime();
   assert.deepEqual([at('reheat-2'), at('covered-2')], [at('out-1'), at('out-1')]);
   const ids = steps.map((s) => s.id),
     before = ids.slice(0, ids.indexOf('out-1'));
-  assert.equal(before.at(-1), 'uncovered');
+  assert.deepEqual(before.slice(-2), ['uncovered', 'warmup-2']);
+  assert.equal(at('warmup-2'), at('covered-2') - 5 * 60000);
   assert.deepEqual(skippedSteps(steps, ['covered-2'], steps), before, 'batch 1 out and the reheat stay open');
   assert.deepEqual(skippedSteps(steps, ['uncovered-2'], steps), [...before, 'out-1', 'reheat-2', 'covered-2']);
 });
@@ -644,10 +659,19 @@ test("the gap shown between steps is the time to the next step, not the step's o
     gap = (id: string) => gaps.get(id);
   assert.equal(gap('rest'), 30, 'bulk starts, and turn 1 is 30 minutes later; bulk itself runs about 4 hours');
   assert.equal(gap('feed'), 660);
-  const warm = steps.findIndex((s) => s.id === 'warmup');
-  assert.equal(+steps[warm + 1].at, +steps[warm].at, 'warm-up and preheat start together');
-  assert.equal(gap('warmup'), 0, 'steps that start together show no gap');
-  assert.equal(gap('preheat'), 60);
+  // The fridge step lasts until the loaves come out, but its gap ends when the preheat starts (decision 38).
+  const fridge = steps.find((s) => s.id === 'fridge')!;
+  assert.equal(fridge.minutes, 805);
+  assert.equal(gap('fridge'), 750);
+  assert.equal(gap('preheat'), 55);
+  assert.equal(gap('warmup'), 5);
+  // Four loaves, two at once, with no reheat: batch 1 out and the reheat start together.
+  const four = plan('house', {
+    settings: { ...defaultSettings(recipeById('house')!), count: 4 },
+    ovenCapacity: 2,
+    reheat: 0,
+  });
+  assert.equal(stepGaps(four).get('out-1'), 0, 'steps that start together show no gap');
   assert.equal(gap(steps.at(-1)!.id), 0);
   for (const [id, n] of gaps) assert.ok(n >= 0, id);
 });

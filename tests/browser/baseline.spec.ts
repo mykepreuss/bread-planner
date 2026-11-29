@@ -277,15 +277,20 @@ test.describe('flows', () => {
     await expect(upNext(page).getByRole('heading', { level: 2 })).toHaveText('Turn 4');
   });
 
-  test('Preheat checked before the fridge step it starts with leaves Up next on the fridge step', async ({ page }) => {
+  test('Preheat checked with the loaves still in the fridge leaves Up next on taking them out', async ({ page }) => {
+    // The loaves come out 5 minutes before the bake, an hour into the preheat (decision 38).
     await open(page, 'fresh');
     const boxes = page.getByRole('checkbox', { name: /^Complete / });
     const names = await boxes.evaluateAll((els) => els.map((el) => el.getAttribute('aria-label') ?? ''));
-    const fridge = names.indexOf('Complete Take both loaves out of the fridge');
-    expect(names[fridge + 1]).toBe('Complete Preheat oven and Dutch oven');
-    for (const name of names.slice(0, fridge)) await page.getByRole('checkbox', { name, exact: true }).click();
-    await page.getByRole('checkbox', { name: 'Complete Preheat oven and Dutch oven' }).click();
-    await expect(page.getByText(`${fridge + 1} of 22 steps checked`)).toBeVisible();
+    const preheat = names.indexOf('Complete Preheat oven and Dutch oven');
+    expect(names.slice(preheat - 1, preheat + 3)).toEqual([
+      'Complete Overnight cold proof',
+      'Complete Preheat oven and Dutch oven',
+      'Complete Take both loaves out of the fridge',
+      'Complete Bake covered (both loaves)',
+    ]);
+    for (const name of names.slice(0, preheat + 1)) await page.getByRole('checkbox', { name, exact: true }).click();
+    await expect(page.getByText(`${preheat + 1} of 22 steps checked`)).toBeVisible();
     await expect(upNext(page).getByRole('heading', { level: 2 })).toHaveText('Take both loaves out of the fridge');
     await expect(page.getByText('Skipped', { exact: true })).toHaveCount(0);
     await expectSameAfterReload(page);
@@ -375,7 +380,6 @@ test.describe('flows', () => {
     await expect(page.getByText('Basket and dusting flour'), 'no dusting flour card').toHaveCount(0);
     await expect(addIns).toHaveText([
       '3 cups pitted olives, coarsely chopped',
-      '2 cups toasted walnuts or hazelnuts, coarsely chopped (optional)',
       '2 teaspoons dried herbes de Provence',
       'Grated zest of 1 lemon',
     ]);
@@ -384,7 +388,6 @@ test.describe('flows', () => {
     await loaves.blur();
     await expect(addIns).toHaveText([
       '4½ cups pitted olives, coarsely chopped',
-      '3 cups toasted walnuts or hazelnuts, coarsely chopped (optional)',
       '3 teaspoons dried herbes de Provence',
       'Grated zest of 1½ lemons',
     ]);

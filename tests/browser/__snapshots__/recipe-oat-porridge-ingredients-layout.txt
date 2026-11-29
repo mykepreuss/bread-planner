@@ -269,8 +269,6 @@ main
                 div[data-slot=card-content].px-(--card-spacing)
                   ul.add-ins
                     li
-                    li
-                    li
               div.recipe-totals
                 span
                   strong

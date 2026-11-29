@@ -16,7 +16,7 @@
       - button "Done"
       - paragraph: "Then: Start leaven · Sunday, Nov 22 at 5:01 AM"
     - region "Quiet hours warning":
-      - heading "13 actions need you during quiet hours" [level=2]
+      - heading "12 actions need you during quiet hours" [level=2]
       - paragraph: Hands-on work is scheduled after 10:30 PM or before 7:00 AM. Overnight rests are fine.
       - paragraph:
         - text: Start the leaven at 8:15 AM on Sunday, Nov 22 and nothing falls in quiet hours.
@@ -58,8 +58,8 @@
     - paragraph:
       - strong: 3 batches
       - text: for 5 loaves.
-    - strong: Cold proof, 12h 30m
-    - paragraph: Sunday, Nov 22 at 3:21 PM to Monday, Nov 23 at 3:51 AM
+    - strong: Cold proof, 13h 25m
+    - paragraph: Sunday, Nov 22 at 3:21 PM to Monday, Nov 23 at 4:46 AM
     - text: Overnight cold ferment
     - paragraph: Readiness comes before the clock. Wait until the dough is ready, then check the step. Later steps move to match.
     - region "Bake schedule":
@@ -250,31 +250,24 @@
       - checkbox "Complete Overnight cold proof"
       - time: 3:21 PM
       - text: Overnight cold proof
-      - paragraph: Cover the shaped loaves in their baskets and refrigerate overnight. Keep later batches chilled until their own warm-up.
+      - paragraph: Cover the shaped loaves in their baskets and refrigerate overnight. Keep later batches chilled until just before their own bake.
       - text: Next step in 12h 30m Day 3
       - heading "Monday, Nov 23" [level=3]
-      - checkbox "Complete Take batch 1 out of fridge"
-      - time: 3:51 AM
-      - text: Take batch 1 out of fridge Quiet hours
-      - paragraph: Allow the first batch to warm while the oven and pots heat.
       - checkbox "Complete Preheat oven and Dutch oven"
       - time: 3:51 AM
       - text: Preheat oven and Dutch oven Quiet hours
       - paragraph: Place the lidded Dutch oven or pots in the oven and heat to 540°F / 282°C. Use one suitable pot per loaf baked at once.
-      - text: Next step in 1h
+      - text: Next step in 55 min
+      - checkbox "Complete Take batch 1 out of fridge"
+      - time: 4:46 AM
+      - text: Take batch 1 out of fridge Quiet hours
+      - paragraph: Take the first batch out about 5 minutes before it goes into the oven. It stayed in the fridge while the oven and pots heated.
+      - text: Next step in 5 min
       - 'checkbox "Complete Batch 1: bake covered (loaves 1 to 2)"'
       - time: 4:51 AM
       - text: "Batch 1: bake covered (loaves 1 to 2) Quiet hours"
       - paragraph: Dust the loaf tops. Carefully turn seam-side down into the hot pot, score with a lame or razor, and cover. Reduce oven to 460°F / 238°C.
-      - text: Next step in 13 min
-      - checkbox "Complete Warm batch 2 (loaves 3 to 4)"
-      - time: 5:04 AM
-      - text: Warm batch 2 (loaves 3 to 4) Quiet hours
-      - paragraph: Remove only this batch from the refrigerator. Later loaves have a longer cold proof.
-      - paragraph:
-        - strong: "Ready when:"
-        - text: Bring the dough back to room temperature before its own bake.
-      - text: Next step in 7 min
+      - text: Next step in 20 min
       - 'checkbox "Complete Batch 1: remove lid"'
       - time: 5:11 AM
       - text: "Batch 1: remove lid Quiet hours"
@@ -291,20 +284,17 @@
       - time: 5:34 AM
       - text: Reheat for batch 2 Quiet hours
       - paragraph: Clean the pot, replace its lid and return the oven to 540°F / 282°C. Load the next batch once the pot and oven are hot.
-      - text: Next step in 30 min
+      - text: Next step in 25 min
+      - checkbox "Complete Take batch 2 out of fridge (loaves 3 to 4)"
+      - time: 5:59 AM
+      - text: Take batch 2 out of fridge (loaves 3 to 4) Quiet hours
+      - paragraph: Take only this batch out, about 5 minutes before it goes into the oven. Later loaves have a longer cold proof.
+      - text: Next step in 5 min
       - 'checkbox "Complete Batch 2: bake covered (loaves 3 to 4)"'
       - time: 6:04 AM
       - text: "Batch 2: bake covered (loaves 3 to 4) Quiet hours"
       - paragraph: Dust the loaf tops. Carefully turn seam-side down into the hot pot, score with a lame or razor, and cover. Reduce oven to 460°F / 238°C.
-      - text: Next step in 13 min
-      - checkbox "Complete Warm batch 3 (loaf 5)"
-      - time: 6:17 AM
-      - text: Warm batch 3 (loaf 5) Quiet hours
-      - paragraph: Remove only this batch from the refrigerator. Later loaves have a longer cold proof.
-      - paragraph:
-        - strong: "Ready when:"
-        - text: Bring the dough back to room temperature before its own bake.
-      - text: Next step in 7 min
+      - text: Next step in 20 min
       - 'checkbox "Complete Batch 2: remove lid"'
       - time: 6:24 AM
       - text: "Batch 2: remove lid Quiet hours"
@@ -321,7 +311,12 @@
       - time: 6:47 AM
       - text: Reheat for batch 3 Quiet hours
       - paragraph: Clean the pot, replace its lid and return the oven to 540°F / 282°C. Load the next batch once the pot and oven are hot.
-      - text: Next step in 30 min
+      - text: Next step in 25 min
+      - checkbox "Complete Take batch 3 out of fridge (loaf 5)"
+      - time: 7:12 AM
+      - text: Take batch 3 out of fridge (loaf 5)
+      - paragraph: Take only this batch out, about 5 minutes before it goes into the oven. Later loaves have a longer cold proof.
+      - text: Next step in 5 min
       - 'checkbox "Complete Batch 3: bake covered (loaf 5)"'
       - time: 7:17 AM
       - text: "Batch 3: bake covered (loaf 5)"

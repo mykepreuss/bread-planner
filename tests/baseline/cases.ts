@@ -310,7 +310,7 @@ function bakeDays(): [string, PlanInput][] {
       { ...upTo(house(), 'rest'), doughTemp: 60, now: '2026-11-22 17:30' },
     ],
     [
-      'a late fridge moves the oven; Up next is the warm-up',
+      'a late fridge moves the oven; Up next is the preheat',
       { ...upTo(house(), 'fridge', { fridge: 30 }), now: '2026-11-23 07:00' },
     ],
     [

@@ -76,7 +76,7 @@ test('total hydration includes only the used leaven while every recipe quantity 
     'country-rye': (900 / 1100) * 100,
     // 850 g water and 75 g in the leaven over 1,000 g flour and 75 g in the leaven; wheat germ is not flour.
     emmer: (925 / 1075) * 100,
-    // 750 g water and 75 g in the leaven over the same; the porridge, almonds and oil go in later and are not counted.
+    // 750 g water and 75 g in the leaven over the same; the porridge goes in later and is not counted.
     'oat-porridge': (825 / 1075) * 100,
   };
   const recipes = JSON.stringify(RECIPES);
@@ -446,7 +446,12 @@ test('step notes speak to the baker, and mention later batches only when there a
   assert.doesNotMatch(note(house, 'fridge'), /later batches/i);
   assert.match(note(house, 'done'), /Cool each loaf at least 15 minutes before slicing\./);
   house.settings.count = 4;
-  assert.match(note(house, 'fridge'), /Keep later batches chilled until their own warm-up/);
+  // Preuss loaves come out just before they bake (decision 38); Tartine's warm up first.
+  assert.match(note(house, 'fridge'), /Keep later batches chilled until just before their own bake\./);
+  const tartineFour = plan('tartine', (s) => {
+    s.count = 4;
+  });
+  assert.match(note(tartineFour, 'fridge'), /Keep later batches chilled until their own warm-up\./);
   assert.match(note(house, 'out-1'), /Cool each loaf at least 15 minutes before slicing\./);
   const one = plan('tartine', (s) => {
     s.count = 1;

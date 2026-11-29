@@ -57,9 +57,9 @@
     - spinbutton "Autolyse": "60"
     - text: min
     - paragraph: The leaven is already in, so every later step moves with the autolyse.
-    - strong: 1,372.5 g
+    - strong: 1,247.5 g
     - text: per loaf
-    - strong: 2,745 g
+    - strong: 2,495 g
     - text: total dough
     - strong: 77%
     - text: total hydration
@@ -105,7 +105,7 @@
       - checkbox "Complete Cook the oat porridge"
       - time: 8:30 PM
       - text: Cook the oat porridge
-      - paragraph: "In a saucepan, stir the oats and a pinch of salt into the water. Cover and cook at the low end of medium-low, stirring now and then, until the oats are soft, creamy and still slightly loose, about 16 minutes. Spread the porridge thinly on a baking sheet and cover it with foil to cool to room temperature without drying out; it goes into the dough after Turn 2. If you are adding almonds, toast them until fragrant and chop them coarsely. Porridge made up to a week ahead and kept covered in the fridge works too: take it out now to warm up."
+      - paragraph: "In a saucepan, stir the oats and a pinch of salt into the water. Cover and cook at the low end of medium-low, stirring now and then, until the oats are soft, creamy and still slightly loose, about 16 minutes. Spread the porridge thinly on a baking sheet and cover it with foil to cool to room temperature without drying out; it goes into the dough after Turn 2. Porridge made up to a week ahead and kept covered in the fridge works too: take it out now to warm up."
       - list "What you need":
         - listitem:
           - checkbox "Rolled oats 250 g"
@@ -113,9 +113,6 @@
         - listitem:
           - checkbox "Water 500 g"
           - text: Water 500 g
-        - listitem:
-          - checkbox "Almonds (optional) 200 g"
-          - text: Almonds (optional) 200 g
       - text: Next step in 30 min
       - checkbox "Complete Mix dough and rest"
       - time: 9:00 PM
@@ -170,17 +167,11 @@
       - checkbox "Complete Add the oat porridge"
       - time: 11:00 PM
       - text: Add the oat porridge Quiet hours
-      - paragraph: "Add the cooled porridge and, if you are using them, the almonds and almond oil. Work them in gently by hand, folding and pinching, until they are evenly spread through the dough. Don't add extra water: the porridge releases water during bulk. At each turn after this, pinch apart any clumps of porridge. Then carry on with bulk as planned."
+      - paragraph: "Add the cooled porridge. Work it in gently by hand, folding and pinching, until it is evenly spread through the dough. Don't add extra water: the porridge releases water during bulk. At each turn after this, pinch apart any clumps of porridge. Then carry on with bulk as planned."
       - list "Add to the dough":
         - listitem:
           - checkbox "Oat porridge 500 g"
           - text: Oat porridge 500 g
-        - listitem:
-          - checkbox "Almonds (optional) 200 g"
-          - text: Almonds (optional) 200 g
-        - listitem:
-          - checkbox "Almond oil (optional) 50 g"
-          - text: Almond oil (optional) 50 g
       - text: Next step in 30 min
       - checkbox "Complete Turn 3"
       - time: 11:30 PM

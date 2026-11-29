@@ -166,10 +166,11 @@ export const RECIPES: Recipe[] = [
     // The olive mixture from Tartine Bread, page 88, added at Michael's request on November 22, 2026. The same day he
     // asked for it to follow Preuss House where that is logical (decision 16): its dough, leaven, 1½-hour autolyse,
     // turns, overnight cold proof and oven, with the olive mixture worked in after the first turn, as the book does.
+    // The book's optional 2 cups of toasted walnuts or hazelnuts were taken out at Michael's request (decision 37).
     id: 'olive',
     name: 'Olive Bread',
     description:
-      'Preuss Country Bread with olives, herbes de Provence and lemon zest worked in after Turn 1. Pit and chop the olives before you mix; green and oil-cured black together work well. Toasted nuts are optional.',
+      'Preuss Country Bread with olives, herbes de Provence and lemon zest worked in after Turn 1. Pit and chop the olives before you mix; green and oil-cured black together work well.',
     method: 'house',
     flours: ['anita', 'wheat', 'rye'],
     late: ['rye'],
@@ -183,13 +184,6 @@ export const RECIPES: Recipe[] = [
           amount: 3,
           unit: ['cup', 'cups'],
           what: 'pitted olives, coarsely chopped',
-        },
-        {
-          name: 'Toasted walnuts or hazelnuts, chopped',
-          amount: 2,
-          unit: ['cup', 'cups'],
-          what: 'toasted walnuts or hazelnuts, coarsely chopped',
-          optional: true,
         },
         {
           name: 'Herbes de Provence',
@@ -346,13 +340,14 @@ export const RECIPES: Recipe[] = [
     // Tartine Book No. 3, page 178, "Oat Porridge", added at Michael's request on November 23, 2026 (decision 27). Made
     // by the book's master method, the Basic Country Bread (decision 24), as Emmer/Einkorn is: Tartine Country Bread's
     // plan, rest and 18-hour fridge. After the first two series of turns, about an hour into bulk, the cooked, cooled
-    // porridge goes in, with the almonds and almond oil if wanted. The porridge is page 168's: 2 parts water to 1 part
+    // porridge goes in; the book's optional almonds and almond oil were taken out at Michael's request (decision 36).
+    // The porridge is page 168's: 2 parts water to 1 part
     // rolled oats, cooked until creamy, about 15 minutes, seasoned with salt and spread thin to cool. The book's option
     // of fermenting the oats overnight before cooking them is left out.
     id: 'oat-porridge',
     name: 'Tartine Oat Porridge',
     description:
-      'Cook oat porridge the morning you mix. It goes in after Turn 2, with almonds and almond oil if you like. Start the leaven in the evening. With the cold proof, it bakes two mornings later.',
+      'Cook oat porridge the morning you mix. It goes in after Turn 2. Start the leaven in the evening. With the cold proof, it bakes two mornings later.',
     method: 'tartine',
     // Medium-strong wheat flour is the white-bread flour, as for Emmer/Einkorn (decision 24).
     flours: ['highext', 'white'],
@@ -366,13 +361,10 @@ export const RECIPES: Recipe[] = [
     addIns: {
       title: 'Add the oat porridge',
       // The Perfect Loaf's lessons (decision 29): no extra water, and clumps pinched apart at every later turn.
-      note: "Add the cooled porridge and, if you are using them, the almonds and almond oil. Work them in gently by hand, folding and pinching, until they are evenly spread through the dough. Don't add extra water: the porridge releases water during bulk. At each turn after this, pinch apart any clumps of porridge. Then carry on with bulk as planned.",
-      // The book's baker's percentages: 500 g porridge, 200 g almonds and 50 g almond oil to 1,000 g flour.
-      items: [
-        { name: 'Oat porridge', percent: 50, what: 'cooked oat porridge, cooled' },
-        { name: 'Almonds', percent: 20, what: 'almonds, toasted and coarsely chopped', optional: true },
-        { name: 'Almond oil', percent: 5, what: 'almond oil', optional: true },
-      ],
+      note: "Add the cooled porridge. Work it in gently by hand, folding and pinching, until it is evenly spread through the dough. Don't add extra water: the porridge releases water during bulk. At each turn after this, pinch apart any clumps of porridge. Then carry on with bulk as planned.",
+      // The book's baker's percentage: 500 g porridge to 1,000 g flour. Its optional 200 g almonds and 50 g almond
+      // oil are left out (decision 36).
+      items: [{ name: 'Oat porridge', percent: 50, what: 'cooked oat porridge, cooled' }],
       afterTurn: 2,
       // Page 168 makes about 500 g of porridge from 250 g oats and 500 g water. The Perfect Loaf's Oat Porridge
       // Sourdough, made from this page, found the book's medium heat dries it stiff: covered, at the low end of
@@ -380,12 +372,11 @@ export const RECIPES: Recipe[] = [
       // half an hour before the initial mix with the default 1-hour rest, it has cooked by the mix and cools for 2 hours.
       prep: {
         title: 'Cook the oat porridge',
-        note: 'In a saucepan, stir the oats and a pinch of salt into the water. Cover and cook at the low end of medium-low, stirring now and then, until the oats are soft, creamy and still slightly loose, about 16 minutes. Spread the porridge thinly on a baking sheet and cover it with foil to cool to room temperature without drying out; it goes into the dough after Turn 2. If you are adding almonds, toast them until fragrant and chop them coarsely. Porridge made up to a week ahead and kept covered in the fridge works too: take it out now to warm up.',
+        note: 'In a saucepan, stir the oats and a pinch of salt into the water. Cover and cook at the low end of medium-low, stirring now and then, until the oats are soft, creamy and still slightly loose, about 16 minutes. Spread the porridge thinly on a baking sheet and cover it with foil to cool to room temperature without drying out; it goes into the dough after Turn 2. Porridge made up to a week ahead and kept covered in the fridge works too: take it out now to warm up.',
         minutesBefore: 150,
         items: [
           { name: 'Rolled oats', percent: 25 },
           { name: 'Water', percent: 50 },
-          { name: 'Almonds', percent: 20, optional: true },
         ],
       },
     },
@@ -404,7 +395,8 @@ export const RECIPES: Recipe[] = [
     maxAutolyse: 60,
     // Page 178: 500 g high-extraction wheat flour, 500 g medium-strong wheat flour; 70 g wheat germ (7%); 750 g water
     // (75%); 150 g leaven (15%), built as for Tartine Country Bread; 25 g fine sea salt (2.5%); 500 g porridge (50%),
-    // 200 g almonds (20%) and 50 g almond oil (5%); 2,745 g of dough for two loaves. As for Emmer/Einkorn, 50 g of the water
+    // and the optional 200 g almonds (20%) and 50 g almond oil (5%), left out here (decision 36); 2,745 g of dough for
+    // two loaves with them, 2,495 g without. As for Emmer/Einkorn, 50 g of the water
     // is assumed to wait for the salt, as in the Basic Country Bread.
     defaults: {
       count: 2,
