@@ -1713,3 +1713,50 @@ On the live site, in a fresh headless browser with the clock at noon on November
 - No console errors.
 
 Not verified: a real phone, or Michael's own saved data.
+
+## One mix makes up to, and Anita's all-purpose as the white flour, November 29, 2026: released and verified live
+
+Why: Michael found "Number of loaves" and "Loaves per mix" confusing side by side. He chose to rename the field in place, made clearer, and suggested "one dough batch makes x loaves"; he took "mix" instead, since "batch" already names the whole bake and each oven load. He then suggested treating Oat Porridge's high-extraction wheat flour as Anita's all-purpose and whole wheat, possibly sifted. He asked whether the white-bread flour isn't Anita's all-purpose too, and gave its details: Canadian hard red spring wheat, at least 12.5% protein. He asked for every change, Emmer/Einkorn included. Branches `bowl-field-label` (from `main` at `1cb42f2`) and `anita-for-tartine` (stacked on it).
+
+Change (decisions 41 and 42 in docs/BEHAVIOUR.md):
+- **One mix makes up to.**
+  - The batch card's field under "Number of loaves" reads "One mix makes up to … loaves". `bowlNote` in `src/components/text.ts` puts a note under it, which describes the field to screen readers. Examples: "Both loaves in one mix.", "4 loaves means 2 mixes of 2 loaves each, in separate bowls.", "3 loaves means 2 equal mixes, in separate bowls.", each followed by "Applies to every recipe."
+  - The card's "N bowls to mix in" fact went.
+  - From 381 to 640 px the batch fields sit two to a row. There each `.number-field` shares grid rows with its neighbour (`grid-template-rows: subgrid`), so the boxes line up.
+  - `NumberField` gained a `note` prop. The saved `mixCapacity` is unchanged.
+- **Anita's all-purpose.**
+  - `src/domain/recipes.ts`: the flour keys `white`, `ap` and `highext` are gone. The new parts are Tartine Country Bread Anita's 90 and whole wheat 10; Whole Wheat whole wheat 70 and Anita's 30 (a choice made for him: the same bag); Country Rye rye 17 and Anita's 83; Emmer/Einkorn Anita's 55, emmer 30 and whole wheat 15; Oat Porridge Anita's 75 and whole wheat 25.
+  - Every Tartine leaven is built with Anita's.
+  - Emmer/Einkorn's and Oat Porridge's initial-mix notes open with an optional sifting sentence. The other notes, the starter guide and Emmer/Einkorn's description name Anita's.
+  - Weights, water and timings are unchanged.
+  - `src/state/load.ts` `withOldFlours` carries a Tartine save's old parts over, 0 included: white-bread and all-purpose to Anita's, high-extraction half to each.
+  - The docs' Oat Porridge dough per loaf, stale since decision 36, now reads 1,247.5 g.
+
+Record:
+- Every Schedule screen changed for the field.
+- The Tartine recipes' leaven and first-mix lists, flour weights and saved-data cases changed. No step time moved.
+- New tests: `bowlNote` wording, side-by-side alignment at 393 px (fails without the subgrid), and the flour carry-over (v5, v6, edited parts, zeros, a stray old flour in a Preuss save).
+
+Independent check (the verifier, one pass per change):
+- **Mix field:** wording, accessibility, tests and docs met across 14 count and mix combinations. It failed the misalignment at 381 to 640 px, fixed without a re-check under relaxed verification, along with its "Both loaves" copy suggestion. An earlier pass on the "One bowl holds" wording was stopped when Michael changed the wording.
+- **Flours:** weights, timings and docs met; Tartine schedules were identical apart from names and splits. It failed two things, both fixed: zero parts weren't carried over, and the starter guide still said "white-bread".
+
+Evidence (this session, on `528247c`): `npm test` passed 220 of 220; `npm run build` 0 errors, 0 warnings; `npm run test:browser` 68 of 68.
+
+Release:
+- Pull request 63 merged as `83aee0e` and pull request 64 as `8e722eb` (retargeted to `main` first), on Michael's "Merge and deploy", after both Vercel previews passed.
+- The production deployment (Vercel inspector `ApdFP3tt1QpDNyQ9gTRBq5X9yt28`) completed, and `node scripts/verify-deployment.mjs https://bread.assemblydigital.com` passed (bundle `App.wEJQAAPx.js`).
+
+On the live site, in a fresh headless browser at 393 px:
+- **Field:** read "One mix makes up to". At 4 loaves the note said "4 loaves means 2 mixes of 2 loaves each, in separate bowls. Applies to every recipe.", and the two boxes lined up.
+- **Flours on the Ingredients tab:**
+  - Tartine Country Bread: Anita's 900, whole wheat 100.
+  - Whole Wheat: whole wheat 700, Anita's 300.
+  - Country Rye: rye 170, Anita's 830.
+  - Emmer/Einkorn: Anita's 550, emmer or einkorn 300, whole wheat 150.
+  - Oat Porridge: Anita's 750, whole wheat 250.
+  - Preuss Country Bread unchanged.
+- **Wording:** no old flour names anywhere. The sifting note was on Emmer/Einkorn's and Oat Porridge's schedules.
+- No console errors.
+
+Not verified: a real phone, a screen reader, or Michael's own saved data.
