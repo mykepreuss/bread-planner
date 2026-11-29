@@ -8,22 +8,22 @@
   - combobox "Recipe": Preuss Country Bread
   - tabpanel "Schedule":
     - region "Up next":
-      - text: Up next due 5 min ago
-      - heading "Turn 5" [level=2]
+      - text: Up next due 10 min ago
+      - heading "Turn 4" [level=2]
       - paragraph:
-        - time: 4:45 PM
+        - time: 4:15 PM
       - paragraph:
         - strong: Check the dough before this turn.
         - text: "Ready when: Look for a billowy dough and 20% to 30% volume increase."
       - 'button "Ready: preshape now"'
-      - paragraph: Stretch and fold all four sides once, with wet hands.
-      - paragraph: Bulk should take about 2h 57m, ready around 5:12 PM. That is 1h 3m before the original preshape, so preshape and every later step have moved earlier. The plan now has 5 turns instead of 7. Start checking the dough from 4:42 PM.
+      - paragraph: "From here, one round: stretch and fold all four sides once, with wet hands."
+      - paragraph: Bulk should take about 2h 35m, ready around 4:50 PM. That is 55 min before the original preshape, so preshape and every later step have moved earlier. The plan now has 4 turns instead of 6. Start checking the dough from 4:20 PM.
       - text: Dough temperature now
       - spinbutton "Dough temperature now"
       - combobox "Temperature unit": °C
       - button "Update" [disabled]
       - button "Done"
-      - paragraph: "Then: Cut and preshape · 5:12 PM"
+      - paragraph: "Then: Cut and preshape · 4:50 PM"
     - region "Quiet hours warning":
       - heading "1 action needs you during quiet hours" [level=2]
       - paragraph: Hands-on work is scheduled after 10:30 PM or before 7:00 AM. Try an earlier start or a different finish time. Overnight rests are fine.
@@ -36,7 +36,7 @@
     - text: Time
     - textbox "Time": 09:00
     - text: Baking complete
-    - strong: 8:30 AM
+    - strong: 8:45 AM
     - text: Sunday, Nov 22 Your batch Number of loaves
     - spinbutton "Number of loaves": "2"
     - text: loaves Loaves per mix
@@ -59,13 +59,13 @@
     - paragraph:
       - strong: 1 batch
       - text: for 2 loaves.
-    - strong: Cold proof, 13h 25m
-    - paragraph: Saturday, Nov 21 at 6:17 PM to Sunday, Nov 22 at 7:42 AM
+    - strong: Cold proof, 13h 55m
+    - paragraph: Saturday, Nov 21 at 5:55 PM to Sunday, Nov 22 at 7:50 AM
     - text: Overnight cold ferment
     - paragraph: Readiness comes before the clock. Wait until the dough is ready, then check the step. Later steps move to match.
     - region "Bake schedule":
       - heading "Bake schedule" [level=2]
-      - text: 34h 30m total 9 of 20 steps checked
+      - text: 34h 45m total 8 of 19 steps checked
       - button "Clear checklist"
       - text: Day 1
       - heading "Friday, Nov 20" [level=3]
@@ -156,7 +156,7 @@
       - text: Dough temperature after mixing
       - spinbutton "Dough temperature after mixing": "28.9"
       - combobox "Temperature unit": °C
-      - paragraph: Bulk should take about 2h 57m, ready around 5:12 PM. That is 1h 3m before the original preshape, so preshape and every later step have moved earlier. The plan now has 5 turns instead of 7. Start checking the dough from 4:42 PM.
+      - paragraph: Bulk should take about 2h 35m, ready around 4:50 PM. That is 55 min before the original preshape, so preshape and every later step have moved earlier. The plan now has 4 turns instead of 6. Start checking the dough from 4:20 PM.
       - list "Later dough temperatures":
         - listitem:
           - strong: 29.4°C
@@ -190,22 +190,13 @@
         - textbox "Time Turn 3 was done": 15:45
       - paragraph: "Vigorously again: stretch and fold all four sides twice, with wet hands."
       - text: Next step in 30 min
-      - checkbox "Complete Turn 4" [checked]
+      - checkbox "Complete Turn 4"
       - time: 4:15 PM
-      - text: Turn 4
-      - group "Done at":
-        - text: Done at
-        - textbox "Date Turn 4 was done": 2026-11-21
-        - textbox "Time Turn 4 was done": 16:15
+      - text: Turn 4 Up next
       - paragraph: "From here, one round: stretch and fold all four sides once, with wet hands."
-      - text: Next step in 30 min
-      - checkbox "Complete Turn 5"
-      - time: 4:45 PM
-      - text: Turn 5 Up next
-      - paragraph: Stretch and fold all four sides once, with wet hands.
-      - text: Next step in 27 min
+      - text: Next step in 35 min
       - checkbox "Complete Cut and preshape"
-      - time: 5:12 PM
+      - time: 4:50 PM
       - text: Cut and preshape
       - paragraph: Turn the dough out of its container onto your work surface. Cut it into equal pieces and shape each into a taut round.
       - paragraph:
@@ -213,51 +204,51 @@
         - text: Look for a billowy dough and 20% to 30% volume increase.
       - text: Next step in 10 min
       - checkbox "Complete Bench rest"
-      - time: 5:22 PM
+      - time: 5:00 PM
       - text: Bench rest
       - paragraph: Cover the rounds. Prepare towel-lined baskets dusted with rice flour.
       - text: Next step in 30 min
       - checkbox "Complete Final shape"
-      - time: 5:52 PM
+      - time: 5:30 PM
       - text: Final shape
       - paragraph: Fold the edges toward the center and roll into a taut round. Place it seam-side up in a prepared basket.
       - text: Next step in 5 min
       - checkbox "Complete Basket rest"
-      - time: 5:57 PM
+      - time: 5:35 PM
       - text: Basket rest
       - paragraph: Leave the baskets covered at room temperature.
       - text: Next step in 20 min
       - checkbox "Complete Overnight cold proof"
-      - time: 6:17 PM
+      - time: 5:55 PM
       - text: Overnight cold proof
       - paragraph: Cover the shaped loaves in their baskets and refrigerate overnight.
-      - text: Next step in 12h 30m Day 3
+      - text: Next step in 13h Day 3
       - heading "Sunday, Nov 22" [level=3]
       - checkbox "Complete Preheat oven and Dutch oven"
-      - time: 6:47 AM
+      - time: 6:55 AM
       - text: Preheat oven and Dutch oven Quiet hours
-      - paragraph: Place the lidded Dutch oven or pots in the oven and heat to 540°F / 282°C. Use one suitable pot per loaf baked at once.
+      - paragraph: Place the lidded Dutch oven or pots in the oven and heat to 525°F / 274°C. Use one suitable pot per loaf baked at once.
       - text: Next step in 55 min
       - checkbox "Complete Take both loaves out of the fridge"
-      - time: 7:42 AM
+      - time: 7:50 AM
       - text: Take both loaves out of the fridge
       - paragraph: Take the loaves out about 5 minutes before they go into the oven. They stayed in the fridge while the oven and pots heated.
       - text: Next step in 5 min
       - checkbox "Complete Bake covered (both loaves)"
-      - time: 7:47 AM
+      - time: 7:55 AM
       - text: Bake covered (both loaves)
       - paragraph: Dust the loaf tops. Carefully turn seam-side down into the hot pot, score with a lame or razor, and cover. Reduce oven to 460°F / 238°C.
       - text: Next step in 20 min
       - checkbox "Complete Remove lid"
-      - time: 8:07 AM
+      - time: 8:15 AM
       - text: Remove lid
       - paragraph: "Remove lid carefully: hot steam can escape. Continue at 460°F / 238°C."
       - paragraph:
         - strong: "Ready when:"
         - text: Bake until the crust is a rich golden brown; extend the uncovered bake if needed.
-      - text: Next step in 23 min
+      - text: Next step in 30 min
       - checkbox "Complete All loaves out of the oven"
-      - time: 8:30 AM
+      - time: 8:45 AM
       - text: All loaves out of the oven
       - paragraph: Transfer to a wire rack. The base should sound hollow when tapped. Cool each loaf at least 15 minutes before slicing.
   - heading "Mature starter and readiness guide" [level=3]:

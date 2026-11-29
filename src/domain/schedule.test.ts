@@ -48,16 +48,17 @@ test('with both loaves in the oven together, every step keeps its original time 
     turn4: '2026-10-21 16:15',
     turn5: '2026-10-21 16:45',
     turn6: '2026-10-21 17:15',
-    turn7: '2026-10-21 17:45',
-    shape: '2026-10-21 18:15',
-    bench1: '2026-10-21 18:25',
-    fold: '2026-10-21 18:55',
-    basket: '2026-10-21 19:00',
-    fridge: '2026-10-21 19:20',
+    // Six turns and a 13-hour fridge since decision 40: preshape is 30 minutes sooner, and the oven isn't.
+    shape: '2026-10-21 17:45',
+    bench1: '2026-10-21 17:55',
+    fold: '2026-10-21 18:25',
+    basket: '2026-10-21 18:30',
+    fridge: '2026-10-21 18:50',
     preheat: '2026-10-22 07:50',
     covered: '2026-10-22 08:50',
     uncovered: '2026-10-22 09:10',
-    done: '2026-10-22 09:33',
+    // 30 minutes uncovered since decision 39; it was 23, out at 9:33.
+    done: '2026-10-22 09:40',
   });
 });
 
@@ -68,13 +69,13 @@ test('shaped loaves go straight into baskets and the fridge follows the 20-minut
     assert.ok(!ids.includes('bench2'), id);
     assert.equal(ids[ids.indexOf('fold') + 1], 'basket', id);
     assert.equal(find(s, 'basket').minutes, 20, id);
-    assert.equal(local(find(s, 'fridge').at), '2026-10-21 19:20', id);
+    assert.equal(local(find(s, 'fridge').at), '2026-10-21 18:50', id);
   }
 });
 
 test('planning back from the last loaf out reproduces the identical forward schedule', () => {
   const a = schedule(plan('house'));
-  const b = schedule(plan('house', { anchor: 'done', date: '2026-10-22', time: '10:46' }));
+  const b = schedule(plan('house', { anchor: 'done', date: '2026-10-22', time: '11:00' }));
   assert.deepEqual(a, b);
 });
 
@@ -88,10 +89,10 @@ test('elapsed durations survive daylight-saving changes', () => {
   // In America/Vancouver the clocks go back at 2:00 AM on November 1, 2026, between the feed and the leaven.
   const s = schedule(plan('house', { date: '2026-11-01' }));
   assert.equal((+find(s, 'leaven').at - +find(s, 'feed').at) / 60000, 660);
-  // A cold proof that starts the evening before that change still lasts 13 h 25 min, to 5 minutes before the bake.
+  // A cold proof that starts the evening before that change still lasts 13 h 55 min, to 5 minutes before the bake.
   const w = coldProofWindow(schedule(plan('house', { date: '2026-10-31' })))!;
-  assert.equal(w.minutes, 805);
-  assert.equal((+w.end - +w.start) / 60000, 805);
+  assert.equal(w.minutes, 835);
+  assert.equal((+w.end - +w.start) / 60000, 835);
   // On every day of 2026, each step is as far from the leaven start as on a day with no clock change. In a zone with
   // daylight saving, some of these plans cross a change, so this checks both changes; in a zone without, none can.
   const gaps = (steps: Step[]) => steps.map((x) => [x.id, (+x.at - +find(steps, 'leaven').at) / 60000]);
@@ -112,10 +113,11 @@ test('one loaf at a time bakes two serial batches', () => {
   const s = schedule(plan('house')),
     at = timeOf(s);
   assert.equal(s.filter((x) => x.kind === 'covered').length, 2);
-  assert.equal(at('out-1'), '2026-10-22 09:33');
-  assert.equal(at('reheat-2'), '2026-10-22 09:33');
-  assert.equal(at('covered-2'), '2026-10-22 10:03');
-  assert.equal(at('done'), '2026-10-22 10:46');
+  // Each batch bakes 20 minutes covered and 30 uncovered (decision 39).
+  assert.equal(at('out-1'), '2026-10-22 09:40');
+  assert.equal(at('reheat-2'), '2026-10-22 09:40');
+  assert.equal(at('covered-2'), '2026-10-22 10:10');
+  assert.equal(at('done'), '2026-10-22 11:00');
 });
 
 test('one batch drops batch numbers, while serial batches keep them', () => {
@@ -224,17 +226,17 @@ test('House autolyse is the leaven’s last 90 minutes, and the cold proof runs 
   assert.equal(at('autolyse'), '2026-10-21 12:30');
   assert.equal(find(s, 'autolyse').minutes, 90);
   assert.equal(at('mix'), '2026-10-21 14:00');
-  assert.equal(local(w.start), '2026-10-21 19:20');
-  // The loaves stay cold through the hour's preheat from 7:50 and come out at 8:45, 5 minutes before the bake
-  // (decision 38; they came out at 7:50 until then).
+  // Into the fridge at 6:50 PM after six turns (decision 40; 7:20 PM after seven until then). The loaves stay cold
+  // through the hour's preheat from 7:50 and come out at 8:45, 5 minutes before the bake (decision 38).
+  assert.equal(local(w.start), '2026-10-21 18:50');
   assert.equal(local(w.end), '2026-10-22 08:45');
-  assert.equal(w.minutes, 805);
+  assert.equal(w.minutes, 835);
   assert.equal(w.overnight, true);
   assert.equal(at('preheat'), '2026-10-22 07:50');
   assert.equal(at('warmup'), '2026-10-22 08:45');
   assert.equal(find(s, 'warmup').minutes, 5);
   assert.equal(at('covered'), '2026-10-22 08:50');
-  assert.equal(at('done'), '2026-10-22 10:46');
+  assert.equal(at('done'), '2026-10-22 11:00');
   // The autolyse is the flours and the first water only, as the record shows; the rest waits for the final mix.
   assert.equal(find(s, 'autolyse').note, 'Mix these. Cover. Keep the remaining ingredients for the final mix.');
   assert.deepEqual(
@@ -304,14 +306,38 @@ test('House proof counts elapsed minutes across midnight, and a daytime proof is
     w = coldProofWindow(s)!;
   assert.equal(w.overnight, false);
   assert.equal(find(s, 'fridge').title, 'Cold proof (daytime)');
-  assert.equal((+w.end - +w.start) / 60000, 805);
+  assert.equal((+w.end - +w.start) / 60000, 835);
+});
+
+test('Preuss loaves preheat at 525°F, bake 20 minutes covered at 460°F and 30 uncovered, Olive and Sesame alike (decision 39)', () => {
+  for (const id of ['house', 'olive', 'sesame']) {
+    const s = schedule(plan(id, { ovenCapacity: 2 })),
+      preheat = find(s, 'preheat'),
+      covered = find(s, 'covered'),
+      uncovered = find(s, 'uncovered');
+    assert.equal(
+      preheat.note,
+      'Place the lidded Dutch oven or pots in the oven and heat to 525°F / 274°C. Use one suitable pot per loaf baked at once.',
+      id,
+    );
+    assert.equal(preheat.minutes, 60, id);
+    assert.match(covered.note, /Reduce oven to 460°F \/ 238°C\.$/, id);
+    assert.equal(covered.minutes, 20, id);
+    assert.equal(uncovered.note, 'Remove lid carefully: hot steam can escape. Continue at 460°F / 238°C.', id);
+    assert.equal(uncovered.minutes, 30, id);
+    assert.equal(+find(s, 'done').at - +uncovered.at, 30 * 60000, id);
+  }
+  // Tartine keeps the book's oven: 500°F, then 450°F for 20 and 20.
+  const tartine = schedule(plan('tartine', { ovenCapacity: 2 }));
+  assert.match(find(tartine, 'preheat').note, /heat to 500°F \/ 260°C\./);
+  assert.deepEqual([find(tartine, 'covered').minutes, find(tartine, 'uncovered').minutes], [20, 20]);
 });
 
 test('two loaves bake together and finish after one bake cycle', () => {
   const s = schedule(plan('house', { ovenCapacity: 2 }));
   assert.equal(s.filter((x) => x.id.startsWith('covered')).length, 1);
   assert.match(find(s, 'covered').title, /both loaves/);
-  assert.equal(local(find(s, 'done').at), '2026-10-22 09:33');
+  assert.equal(local(find(s, 'done').at), '2026-10-22 09:40');
   assert.ok(!s.some((x) => x.id.startsWith('reheat-')));
 });
 

@@ -14,13 +14,18 @@ export const HOUSE = {
   autolyse: 90,
   mix: 15,
   turnEvery: 30,
-  turns: 7,
+  /**
+   * Six turns, one more than Tartine Country Bread's five, so bulk runs 3½ hours. Michael's change on November 29, 2026
+   * (decision 40): seven turns and 4 hours until then, with the half hour moved to the cold proof.
+   */
+  turns: 6,
   preshape: 10,
   bench: 30,
   shape: 5,
   /** The sheet's 5-minute rest after shaping and 15-minute basket rest, now one basket rest. */
   basket: 20,
-  fridge: 750,
+  /** 13 hours until the oven goes on: 12½ until decision 40, which moved bulk's last half hour here. */
+  fridge: 780,
   /** The oven and pots preheat for an hour while the loaves stay in the fridge. */
   preheat: 60,
   /**
@@ -29,8 +34,10 @@ export const HOUSE = {
    */
   takeOut: 5,
   covered: 20,
-  uncovered: 23,
-  preheatTo: '540°F / 282°C',
+  /** 30 minutes uncovered, at Michael's request on November 29, 2026 (decision 39): it was 23. */
+  uncovered: 30,
+  /** 525°F, at Michael's request on November 29, 2026 (decision 39): it was 540°F / 282°C. */
+  preheatTo: '525°F / 274°C',
   bakeAt: '460°F / 238°C',
 } as const;
 

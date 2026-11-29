@@ -38,7 +38,7 @@
     - text: Time
     - textbox "Time": 09:00
     - text: Baking complete
-    - strong: 9:33 AM
+    - strong: 9:40 AM
     - text: Monday, Nov 23 Your batch Number of loaves
     - spinbutton "Number of loaves": "2"
     - text: loaves Loaves per mix
@@ -61,13 +61,13 @@
     - paragraph:
       - strong: 1 batch
       - text: for 2 loaves.
-    - strong: Cold proof, 13h 25m
-    - paragraph: Sunday, Nov 22 at 7:20 PM to Monday, Nov 23 at 8:45 AM
+    - strong: Cold proof, 13h 55m
+    - paragraph: Sunday, Nov 22 at 6:50 PM to Monday, Nov 23 at 8:45 AM
     - text: Overnight cold ferment
     - paragraph: Readiness comes before the clock. Wait until the dough is ready, then check the step. Later steps move to match.
     - region "Bake schedule":
       - heading "Bake schedule" [level=2]
-      - text: 42h 13m total 1 of 22 steps checked
+      - text: 42h 20m total 1 of 21 steps checked
       - button "Clear checklist"
       - text: Day 1
       - heading "Saturday, Nov 21" [level=3]
@@ -174,13 +174,8 @@
       - text: Turn 6
       - paragraph: Stretch and fold all four sides once, with wet hands.
       - text: Next step in 30 min
-      - checkbox "Complete Turn 7"
-      - time: 5:45 PM
-      - text: Turn 7
-      - paragraph: Stretch and fold all four sides once, with wet hands.
-      - text: Next step in 30 min
       - checkbox "Complete Cut and preshape"
-      - time: 6:15 PM
+      - time: 5:45 PM
       - text: Cut and preshape
       - paragraph: Turn the dough out of its container onto your work surface. Cut it into equal pieces and shape each into a taut round.
       - paragraph:
@@ -188,30 +183,30 @@
         - text: Look for a billowy dough and 20% to 30% volume increase.
       - text: Next step in 10 min
       - checkbox "Complete Bench rest"
-      - time: 6:25 PM
+      - time: 5:55 PM
       - text: Bench rest
       - paragraph: Cover the rounds. Prepare towel-lined baskets dusted with rice flour.
       - text: Next step in 30 min
       - checkbox "Complete Final shape"
-      - time: 6:55 PM
+      - time: 6:25 PM
       - text: Final shape
       - paragraph: Fold the edges toward the center and roll into a taut round. Place it seam-side up in a prepared basket.
       - text: Next step in 5 min
       - checkbox "Complete Basket rest"
-      - time: 7:00 PM
+      - time: 6:30 PM
       - text: Basket rest
       - paragraph: Leave the baskets covered at room temperature.
       - text: Next step in 20 min
       - checkbox "Complete Overnight cold proof"
-      - time: 7:20 PM
+      - time: 6:50 PM
       - text: Overnight cold proof
       - paragraph: Cover the shaped loaves in their baskets and refrigerate overnight.
-      - text: Next step in 12h 30m Day 3
+      - text: Next step in 13h Day 3
       - heading "Monday, Nov 23" [level=3]
       - checkbox "Complete Preheat oven and Dutch oven"
       - time: 7:50 AM
       - text: Preheat oven and Dutch oven
-      - paragraph: Place the lidded Dutch oven or pots in the oven and heat to 540°F / 282°C. Use one suitable pot per loaf baked at once.
+      - paragraph: Place the lidded Dutch oven or pots in the oven and heat to 525°F / 274°C. Use one suitable pot per loaf baked at once.
       - text: Next step in 55 min
       - checkbox "Complete Take both loaves out of the fridge"
       - time: 8:45 AM
@@ -230,9 +225,9 @@
       - paragraph:
         - strong: "Ready when:"
         - text: Bake until the crust is a rich golden brown; extend the uncovered bake if needed.
-      - text: Next step in 23 min
+      - text: Next step in 30 min
       - checkbox "Complete All loaves out of the oven"
-      - time: 9:33 AM
+      - time: 9:40 AM
       - text: All loaves out of the oven
       - paragraph: Transfer to a wire rack. The base should sound hollow when tapped. Cool each loaf at least 15 minutes before slicing.
   - heading "Mature starter and readiness guide" [level=3]:

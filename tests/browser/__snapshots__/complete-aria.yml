@@ -37,8 +37,8 @@
     - paragraph:
       - strong: 1 batch
       - text: for 2 loaves.
-    - strong: Cold proof, 13h 25m
-    - paragraph: Friday, Nov 20 at 7:20 PM to Saturday, Nov 21 at 8:45 AM
+    - strong: Cold proof, 13h 55m
+    - paragraph: Friday, Nov 20 at 7:20 PM to Saturday, Nov 21 at 9:15 AM
     - text: Overnight cold ferment
     - paragraph: Readiness comes before the clock. Wait until the dough is ready, then check the step. Later steps move to match.
     - region "Bake schedule":
@@ -138,7 +138,7 @@
       - text: Dough temperature after mixing
       - spinbutton "Dough temperature after mixing"
       - combobox "Temperature unit": °F
-      - paragraph: Measure the dough after mixing to estimate how long bulk will take. The plan counts 78°F / 26°C as normal.
+      - paragraph: Bulk took 4h.
       - text: Next step in 30 min
       - checkbox "Complete Turn 1" [checked]
       - time: 2:45 PM
@@ -259,7 +259,7 @@
         - text: Done at
         - textbox "Date Preheat oven and Dutch oven was done": 2026-11-21
         - textbox "Time Preheat oven and Dutch oven was done": 07:50
-      - paragraph: Place the lidded Dutch oven or pots in the oven and heat to 540°F / 282°C. Use one suitable pot per loaf baked at once.
+      - paragraph: Place the lidded Dutch oven or pots in the oven and heat to 525°F / 274°C. Use one suitable pot per loaf baked at once.
       - checkbox "Complete Take both loaves out of the fridge" [checked]
       - time: 7:50 AM
       - text: Take both loaves out of the fridge
