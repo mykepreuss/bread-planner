@@ -416,6 +416,32 @@ test.describe('flows', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(393);
   });
 
+  test('The planner asks to keep the screen on while it is open (decision 43)', async ({ page }) => {
+    // A stand-in wake lock records what the page asks for; the browser's own may refuse in a headless run.
+    await page.addInitScript(() => {
+      const asked: string[] = [];
+      Object.assign(window, { wakeRequests: asked });
+      Object.defineProperty(navigator, 'wakeLock', {
+        configurable: true,
+        value: {
+          request: async (type: string) => {
+            asked.push(type);
+            return { released: false, release: async () => {} };
+          },
+        },
+      });
+    });
+    await open(page, 'fresh');
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { wakeRequests: string[] }).wakeRequests))
+      .toEqual(['screen']);
+    await page.getByRole('tab', { name: 'Ingredients' }).click();
+    expect(
+      await page.evaluate(() => (window as unknown as { wakeRequests: string[] }).wakeRequests),
+      'held, so a tap asks for nothing more',
+    ).toEqual(['screen']);
+  });
+
   test('Olive lists its add-ins scaled to the loaves, and the list fits a phone', async ({ page }) => {
     await page.setViewportSize(widths.phone);
     await open(page, 'recipe-olive');
