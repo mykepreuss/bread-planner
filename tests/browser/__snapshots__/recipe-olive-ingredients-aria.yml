@@ -6,7 +6,7 @@
     - tab "Ingredients" [selected]
   - text: Recipe
   - combobox "Recipe": Olive Bread
-  - paragraph: Preuss Country Bread with olives, herbes de Provence and lemon zest worked in after Turn 1. Pit and chop the olives before you mix; green and oil-cured black together work well. Toasted nuts are optional.
+  - paragraph: Preuss Country Bread with olives, herbes de Provence and lemon zest worked in after Turn 1. Pit and chop the olives before you mix; green and oil-cured black together work well.
   - tabpanel "Ingredients":
     - text: Your batch Number of loaves
     - spinbutton "Number of loaves": "2"
@@ -111,7 +111,6 @@
     - text: 03 / Add-ins Work in after the first turn. The book's measures, scaled to your batch.
     - list:
       - listitem: 3 cups pitted olives, coarsely chopped
-      - listitem: 2 cups toasted walnuts or hazelnuts, coarsely chopped (optional)
       - listitem: 2 teaspoons dried herbes de Provence
       - listitem: Grated zest of 1 lemon
     - strong: 1,000 g

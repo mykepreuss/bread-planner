@@ -41,13 +41,8 @@ function lines(change: Partial<Settings> = {}) {
 const ADD_NOTE =
   'In a bowl, stir these together. Scatter the mixture over the dough, add a splash of water, and work it in by hand, cutting through and folding the dough until it is evenly spread. Then carry on with bulk as planned.';
 /** The add-in step's tick-offs: each add-in in the book's measure, scaled to the batch (Michael, November 28, 2026). */
-const ticks = (olives: string, nuts: string, herbs: string, zest: string) => [
+const ticks = (olives: string, herbs: string, zest: string) => [
   { id: 'addins:pitted-olives-chopped', name: 'Pitted olives, chopped', measure: olives },
-  {
-    id: 'addins:toasted-walnuts-or-hazelnuts-chopped',
-    name: 'Toasted walnuts or hazelnuts, chopped (optional)',
-    measure: nuts,
-  },
   { id: 'addins:herbes-de-provence', name: 'Herbes de Provence', measure: herbs },
   { id: 'addins:grated-lemon-zest', name: 'Grated lemon zest', measure: zest },
 ];
@@ -62,6 +57,7 @@ test('Olive is on the menu right after Original Tartine, with Preuss House’s m
     olive.description,
     /^Preuss Country Bread with olives, herbes de Provence and lemon zest worked in after Turn 1\./,
   );
+  assert.doesNotMatch(olive.description, /nut/i, 'the nuts are left out (decision 37)');
   assert.deepEqual(
     [olive.method, olive.flours, olive.late, olive.buildFlour, olive.defaults],
     [house.method, house.flours, house.late, house.buildFlour, house.defaults],
@@ -76,10 +72,9 @@ test('Olive is on the menu right after Original Tartine, with Preuss House’s m
   assert.equal(olive.addIns?.title, 'Add the olive mixture');
 });
 
-test('its add-ins at the default batch read as the book lists them, the nuts marked optional', () => {
+test('its add-ins at the default batch read as the book lists them, without its optional nuts (decision 37)', () => {
   assert.deepEqual(lines(), [
     '3 cups pitted olives, coarsely chopped',
-    '2 cups toasted walnuts or hazelnuts, coarsely chopped (optional)',
     '2 teaspoons dried herbes de Provence',
     'Grated zest of 1 lemon',
   ]);
@@ -88,19 +83,16 @@ test('its add-ins at the default batch read as the book lists them, the nuts mar
 test('its add-ins scale with the loaf count and the flour per loaf, not the hydration', () => {
   assert.deepEqual(lines({ count: 3 }), [
     '4½ cups pitted olives, coarsely chopped',
-    '3 cups toasted walnuts or hazelnuts, coarsely chopped (optional)',
     '3 teaspoons dried herbes de Provence',
     'Grated zest of 1½ lemons',
   ]);
   assert.deepEqual(lines({ count: 1 }), [
     '1½ cups pitted olives, coarsely chopped',
-    '1 cup toasted walnuts or hazelnuts, coarsely chopped (optional)',
     '1 teaspoon dried herbes de Provence',
     'Grated zest of ½ lemon',
   ]);
   assert.deepEqual(lines({ loafFlour: 1000 }), [
     '6 cups pitted olives, coarsely chopped',
-    '4 cups toasted walnuts or hazelnuts, coarsely chopped (optional)',
     '4 teaspoons dried herbes de Provence',
     'Grated zest of 2 lemons',
   ]);
@@ -133,11 +125,11 @@ test('its schedule is Preuss House’s plus one add-in step at Turn 1’s time, 
         at,
       );
       assert.equal(step.note, ADD_NOTE, at);
-      assert.deepEqual(step.additions, ticks('3 cups', '2 cups', '2 teaspoons', '1 lemon'), at);
+      assert.deepEqual(step.additions, ticks('3 cups', '2 teaspoons', '1 lemon'), at);
     }
   const three = schedule(plan('olive', { count: 3 })).find((s) => s.id === 'addins');
   assert.equal(three?.note, ADD_NOTE);
-  assert.deepEqual(three?.additions, ticks('4½ cups', '3 cups', '3 teaspoons', '1½ lemons'));
+  assert.deepEqual(three?.additions, ticks('4½ cups', '3 teaspoons', '1½ lemons'));
 });
 
 test('its formula, the weights on the Ingredients tab, is Preuss House’s', () => {
@@ -167,7 +159,7 @@ test('with the steps through Turn 1 checked, Up next is the add-in step, offerin
       `dough temperature ${doughTemp}`,
     );
     assert.equal(v.next!.note, ADD_NOTE);
-    assert.deepEqual(v.next!.additions, ticks('3 cups', '2 cups', '2 teaspoons', '1 lemon'));
+    assert.deepEqual(v.next!.additions, ticks('3 cups', '2 teaspoons', '1 lemon'));
     assert.equal(v.temperatureField, doughTemp === null ? 'after mixing' : 'now', `dough temperature ${doughTemp}`);
     assert.equal(v.temperatureField, turn.temperatureField, `dough temperature ${doughTemp}`);
   }

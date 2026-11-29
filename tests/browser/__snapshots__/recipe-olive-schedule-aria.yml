@@ -139,9 +139,6 @@
           - checkbox "Pitted olives, chopped 3 cups"
           - text: Pitted olives, chopped 3 cups
         - listitem:
-          - checkbox "Toasted walnuts or hazelnuts, chopped (optional) 2 cups"
-          - text: Toasted walnuts or hazelnuts, chopped (optional) 2 cups
-        - listitem:
           - checkbox "Herbes de Provence 2 teaspoons"
           - text: Herbes de Provence 2 teaspoons
         - listitem:

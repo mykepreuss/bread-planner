@@ -375,7 +375,6 @@ test.describe('flows', () => {
     await expect(page.getByText('Basket and dusting flour'), 'no dusting flour card').toHaveCount(0);
     await expect(addIns).toHaveText([
       '3 cups pitted olives, coarsely chopped',
-      '2 cups toasted walnuts or hazelnuts, coarsely chopped (optional)',
       '2 teaspoons dried herbes de Provence',
       'Grated zest of 1 lemon',
     ]);
@@ -384,7 +383,6 @@ test.describe('flows', () => {
     await loaves.blur();
     await expect(addIns).toHaveText([
       '4½ cups pitted olives, coarsely chopped',
-      '3 cups toasted walnuts or hazelnuts, coarsely chopped (optional)',
       '3 teaspoons dried herbes de Provence',
       'Grated zest of 1½ lemons',
     ]);

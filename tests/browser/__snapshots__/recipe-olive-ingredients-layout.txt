@@ -281,7 +281,6 @@ main
                     li
                     li
                     li
-                    li
               div.recipe-totals
                 span
                   strong

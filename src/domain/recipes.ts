@@ -166,10 +166,11 @@ export const RECIPES: Recipe[] = [
     // The olive mixture from Tartine Bread, page 88, added at Michael's request on November 22, 2026. The same day he
     // asked for it to follow Preuss House where that is logical (decision 16): its dough, leaven, 1½-hour autolyse,
     // turns, overnight cold proof and oven, with the olive mixture worked in after the first turn, as the book does.
+    // The book's optional 2 cups of toasted walnuts or hazelnuts were taken out at Michael's request (decision 37).
     id: 'olive',
     name: 'Olive Bread',
     description:
-      'Preuss Country Bread with olives, herbes de Provence and lemon zest worked in after Turn 1. Pit and chop the olives before you mix; green and oil-cured black together work well. Toasted nuts are optional.',
+      'Preuss Country Bread with olives, herbes de Provence and lemon zest worked in after Turn 1. Pit and chop the olives before you mix; green and oil-cured black together work well.',
     method: 'house',
     flours: ['anita', 'wheat', 'rye'],
     late: ['rye'],
@@ -183,13 +184,6 @@ export const RECIPES: Recipe[] = [
           amount: 3,
           unit: ['cup', 'cups'],
           what: 'pitted olives, coarsely chopped',
-        },
-        {
-          name: 'Toasted walnuts or hazelnuts, chopped',
-          amount: 2,
-          unit: ['cup', 'cups'],
-          what: 'toasted walnuts or hazelnuts, coarsely chopped',
-          optional: true,
         },
         {
           name: 'Herbes de Provence',
