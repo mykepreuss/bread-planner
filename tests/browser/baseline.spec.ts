@@ -372,6 +372,27 @@ test.describe('flows', () => {
     await expect(page.getByText('Skipped', { exact: true })).toHaveCount(12);
   });
 
+  test('Each time between steps is centred between their check boxes, at both widths', async ({ page }) => {
+    // Michael, November 29, 2026: the time sat on the step's bottom edge, low under a long note.
+    for (const viewport of Object.values(widths)) {
+      await page.setViewportSize(viewport);
+      await open(page, 'fresh');
+      const offsets = await page.locator('.timeline-step').evaluateAll((steps) =>
+        steps.flatMap((a, i) => {
+          const b = steps[i + 1],
+            pill = a.querySelector('.step-gap');
+          if (!b || !pill || a.parentElement !== b.parentElement) return [];
+          const box = (step: Element) =>
+              step.querySelector('.step-check [data-slot="checkbox"]')!.getBoundingClientRect(),
+            p = pill.getBoundingClientRect();
+          return [Math.abs((p.top + p.bottom) / 2 - (box(a).bottom + box(b).top) / 2)];
+        }),
+      );
+      expect(offsets.length, `${viewport.width}px: times between steps`).toBeGreaterThan(15);
+      expect(Math.max(...offsets), `${viewport.width}px: furthest off centre`).toBeLessThanOrEqual(1);
+    }
+  });
+
   test('Olive lists its add-ins scaled to the loaves, and the list fits a phone', async ({ page }) => {
     await page.setViewportSize(widths.phone);
     await open(page, 'recipe-olive');
@@ -590,13 +611,13 @@ test.describe('flows', () => {
   });
 
   test('Planning around the finish keeps every step time, a suggested start included', async ({ page }) => {
-    // A new planner shows the suggested start, the leaven at 8:15 AM tomorrow, so the last loaf is out at 8:48 AM.
+    // A new planner shows the suggested start, the leaven at 8:15 AM tomorrow, so the last loaf is out at 8:55 AM.
     await open(page, 'fresh');
     const timeline = page.getByRole('region', { name: 'Bake schedule' }),
       before = await timeline.ariaSnapshot();
     await choose(page, 'Plan around', 'All loaves out of the oven');
     await expect(page.getByLabel('Last batch date')).toHaveValue('2026-11-23');
-    await expect(page.getByLabel('Time', { exact: true })).toHaveValue('08:48');
+    await expect(page.getByLabel('Time', { exact: true })).toHaveValue('08:55');
     await expect(page.getByText('Suggested. Change the date or time to choose your own.')).toBeVisible();
     expect(await timeline.ariaSnapshot(), 'the same steps at the same times').toBe(before);
     expect(await aria(page)).toMatchSnapshot('flow-plan-around-finish.aria.yml');
@@ -680,7 +701,7 @@ test.describe('flows', () => {
     await field('Autolyse').fill('60');
     await expect(at('autolyse')).toHaveText('1:00 PM');
     await expect(at('mix')).toHaveText('2:00 PM');
-    await expect(at('done')).toHaveText('9:33 AM');
+    await expect(at('done')).toHaveText('9:40 AM');
     // Outside 15 minutes to the guides' 2 hours is refused, and the plan keeps the last valid length (decision 23).
     for (const refused of ['121', '14']) {
       await field('Autolyse').fill(refused);

@@ -24,7 +24,7 @@
     - button "Use suggested start"
     - paragraph: Feed starter · 9:15 PM
     - text: Baking complete
-    - strong: 9:33 AM
+    - strong: 9:40 AM
     - text: Monday, Nov 23 Your batch Number of loaves
     - spinbutton "Number of loaves": "2"
     - text: loaves Loaves per mix
@@ -53,7 +53,7 @@
     - paragraph: Readiness comes before the clock. Wait until the dough is ready, then check the step. Later steps move to match.
     - region "Bake schedule":
       - heading "Bake schedule" [level=2]
-      - text: 35h 33m total 0 of 23 steps checked
+      - text: 35h 40m total 0 of 23 steps checked
       - button "Clear checklist" [disabled]
       - text: Day 1
       - heading "Saturday, Nov 21" [level=3]
@@ -207,7 +207,7 @@
       - checkbox "Complete Preheat oven and Dutch oven"
       - time: 7:50 AM
       - text: Preheat oven and Dutch oven
-      - paragraph: Place the lidded Dutch oven or pots in the oven and heat to 540°F / 282°C. Use one suitable pot per loaf baked at once.
+      - paragraph: Place the lidded Dutch oven or pots in the oven and heat to 525°F / 274°C. Use one suitable pot per loaf baked at once.
       - text: Next step in 55 min
       - checkbox "Complete Take both loaves out of the fridge"
       - time: 8:45 AM
@@ -226,9 +226,9 @@
       - paragraph:
         - strong: "Ready when:"
         - text: Bake until the crust is a rich golden brown; extend the uncovered bake if needed.
-      - text: Next step in 23 min
+      - text: Next step in 30 min
       - checkbox "Complete All loaves out of the oven"
-      - time: 9:33 AM
+      - time: 9:40 AM
       - text: All loaves out of the oven
       - paragraph: Transfer to a wire rack. The base should sound hollow when tapped. Cool each loaf at least 15 minutes before slicing.
   - heading "Mature starter and readiness guide" [level=3]:

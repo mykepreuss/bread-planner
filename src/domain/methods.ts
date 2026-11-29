@@ -29,8 +29,10 @@ export const HOUSE = {
    */
   takeOut: 5,
   covered: 20,
-  uncovered: 23,
-  preheatTo: '540°F / 282°C',
+  /** 30 minutes uncovered, at Michael's request on November 29, 2026 (decision 39): it was 23. */
+  uncovered: 30,
+  /** 525°F, at Michael's request on November 29, 2026 (decision 39): it was 540°F / 282°C. */
+  preheatTo: '525°F / 274°C',
   bakeAt: '460°F / 238°C',
 } as const;
 

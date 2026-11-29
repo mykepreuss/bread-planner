@@ -259,7 +259,7 @@
         - text: Done at
         - textbox "Date Preheat oven and Dutch oven was done": 2026-11-21
         - textbox "Time Preheat oven and Dutch oven was done": 07:50
-      - paragraph: Place the lidded Dutch oven or pots in the oven and heat to 540°F / 282°C. Use one suitable pot per loaf baked at once.
+      - paragraph: Place the lidded Dutch oven or pots in the oven and heat to 525°F / 274°C. Use one suitable pot per loaf baked at once.
       - checkbox "Complete Take both loaves out of the fridge" [checked]
       - time: 7:50 AM
       - text: Take both loaves out of the fridge

@@ -57,7 +57,8 @@ test('with both loaves in the oven together, every step keeps its original time 
     preheat: '2026-10-22 07:50',
     covered: '2026-10-22 08:50',
     uncovered: '2026-10-22 09:10',
-    done: '2026-10-22 09:33',
+    // 30 minutes uncovered since decision 39; it was 23, out at 9:33.
+    done: '2026-10-22 09:40',
   });
 });
 
@@ -74,7 +75,7 @@ test('shaped loaves go straight into baskets and the fridge follows the 20-minut
 
 test('planning back from the last loaf out reproduces the identical forward schedule', () => {
   const a = schedule(plan('house'));
-  const b = schedule(plan('house', { anchor: 'done', date: '2026-10-22', time: '10:46' }));
+  const b = schedule(plan('house', { anchor: 'done', date: '2026-10-22', time: '11:00' }));
   assert.deepEqual(a, b);
 });
 
@@ -112,10 +113,11 @@ test('one loaf at a time bakes two serial batches', () => {
   const s = schedule(plan('house')),
     at = timeOf(s);
   assert.equal(s.filter((x) => x.kind === 'covered').length, 2);
-  assert.equal(at('out-1'), '2026-10-22 09:33');
-  assert.equal(at('reheat-2'), '2026-10-22 09:33');
-  assert.equal(at('covered-2'), '2026-10-22 10:03');
-  assert.equal(at('done'), '2026-10-22 10:46');
+  // Each batch bakes 20 minutes covered and 30 uncovered (decision 39).
+  assert.equal(at('out-1'), '2026-10-22 09:40');
+  assert.equal(at('reheat-2'), '2026-10-22 09:40');
+  assert.equal(at('covered-2'), '2026-10-22 10:10');
+  assert.equal(at('done'), '2026-10-22 11:00');
 });
 
 test('one batch drops batch numbers, while serial batches keep them', () => {
@@ -234,7 +236,7 @@ test('House autolyse is the leaven’s last 90 minutes, and the cold proof runs 
   assert.equal(at('warmup'), '2026-10-22 08:45');
   assert.equal(find(s, 'warmup').minutes, 5);
   assert.equal(at('covered'), '2026-10-22 08:50');
-  assert.equal(at('done'), '2026-10-22 10:46');
+  assert.equal(at('done'), '2026-10-22 11:00');
   // The autolyse is the flours and the first water only, as the record shows; the rest waits for the final mix.
   assert.equal(find(s, 'autolyse').note, 'Mix these. Cover. Keep the remaining ingredients for the final mix.');
   assert.deepEqual(
@@ -307,11 +309,35 @@ test('House proof counts elapsed minutes across midnight, and a daytime proof is
   assert.equal((+w.end - +w.start) / 60000, 805);
 });
 
+test('Preuss loaves preheat at 525°F, bake 20 minutes covered at 460°F and 30 uncovered, Olive and Sesame alike (decision 39)', () => {
+  for (const id of ['house', 'olive', 'sesame']) {
+    const s = schedule(plan(id, { ovenCapacity: 2 })),
+      preheat = find(s, 'preheat'),
+      covered = find(s, 'covered'),
+      uncovered = find(s, 'uncovered');
+    assert.equal(
+      preheat.note,
+      'Place the lidded Dutch oven or pots in the oven and heat to 525°F / 274°C. Use one suitable pot per loaf baked at once.',
+      id,
+    );
+    assert.equal(preheat.minutes, 60, id);
+    assert.match(covered.note, /Reduce oven to 460°F \/ 238°C\.$/, id);
+    assert.equal(covered.minutes, 20, id);
+    assert.equal(uncovered.note, 'Remove lid carefully: hot steam can escape. Continue at 460°F / 238°C.', id);
+    assert.equal(uncovered.minutes, 30, id);
+    assert.equal(+find(s, 'done').at - +uncovered.at, 30 * 60000, id);
+  }
+  // Tartine keeps the book's oven: 500°F, then 450°F for 20 and 20.
+  const tartine = schedule(plan('tartine', { ovenCapacity: 2 }));
+  assert.match(find(tartine, 'preheat').note, /heat to 500°F \/ 260°C\./);
+  assert.deepEqual([find(tartine, 'covered').minutes, find(tartine, 'uncovered').minutes], [20, 20]);
+});
+
 test('two loaves bake together and finish after one bake cycle', () => {
   const s = schedule(plan('house', { ovenCapacity: 2 }));
   assert.equal(s.filter((x) => x.id.startsWith('covered')).length, 1);
   assert.match(find(s, 'covered').title, /both loaves/);
-  assert.equal(local(find(s, 'done').at), '2026-10-22 09:33');
+  assert.equal(local(find(s, 'done').at), '2026-10-22 09:40');
   assert.ok(!s.some((x) => x.id.startsWith('reheat-')));
 });
 

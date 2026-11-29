@@ -745,12 +745,16 @@ h2 {
   font-weight: 600;
   color: var(--primary);
 }
-/* The gap to the next step, centred on the rail where one step meets the next. */
+/*
+ * The gap to the next step, centred on the rail between this step's check box and the next one's (Michael, November 29,
+ * 2026): the box ends 48px from the top (20px padding and its 28px), and the next one starts 20px past the bottom, so
+ * the midpoint is half the step's height plus 34px. It sat on the step's bottom edge before, low under a long note.
+ */
 .step-gap {
   position: absolute;
   left: 17px;
-  bottom: 0;
-  transform: translate(-50%, 50%);
+  top: calc(50% + 34px);
+  transform: translate(-50%, -50%);
   z-index: 1;
   padding: 3px 8px;
   border: 1px solid var(--rail);

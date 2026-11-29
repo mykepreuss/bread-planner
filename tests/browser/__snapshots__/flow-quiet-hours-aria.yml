@@ -9,38 +9,38 @@
   - region "View affected steps":
     - list:
       - listitem:
-        - time: Sunday, Nov 22 at 5:01 AM
+        - time: Sunday, Nov 22 at 4:40 AM
         - text: Start leaven
       - listitem:
-        - time: Monday, Nov 23 at 3:51 AM
+        - time: Monday, Nov 23 at 3:30 AM
         - text: Preheat oven and Dutch oven
       - listitem:
-        - time: Monday, Nov 23 at 4:46 AM
+        - time: Monday, Nov 23 at 4:25 AM
         - text: Take batch 1 out of fridge
       - listitem:
-        - time: Monday, Nov 23 at 4:51 AM
+        - time: Monday, Nov 23 at 4:30 AM
         - text: "Batch 1: bake covered (loaves 1 to 2)"
       - listitem:
-        - time: Monday, Nov 23 at 5:11 AM
+        - time: Monday, Nov 23 at 4:50 AM
         - text: "Batch 1: remove lid"
       - listitem:
-        - time: Monday, Nov 23 at 5:34 AM
+        - time: Monday, Nov 23 at 5:20 AM
         - text: Batch 1 out of the oven
       - listitem:
-        - time: Monday, Nov 23 at 5:34 AM
+        - time: Monday, Nov 23 at 5:20 AM
         - text: Reheat for batch 2
       - listitem:
-        - time: Monday, Nov 23 at 5:59 AM
+        - time: Monday, Nov 23 at 5:45 AM
         - text: Take batch 2 out of fridge (loaves 3 to 4)
       - listitem:
-        - time: Monday, Nov 23 at 6:04 AM
+        - time: Monday, Nov 23 at 5:50 AM
         - text: "Batch 2: bake covered (loaves 3 to 4)"
       - listitem:
-        - time: Monday, Nov 23 at 6:24 AM
+        - time: Monday, Nov 23 at 6:10 AM
         - text: "Batch 2: remove lid"
       - listitem:
-        - time: Monday, Nov 23 at 6:47 AM
+        - time: Monday, Nov 23 at 6:40 AM
         - text: Batch 2 out of the oven
       - listitem:
-        - time: Monday, Nov 23 at 6:47 AM
+        - time: Monday, Nov 23 at 6:40 AM
         - text: Reheat for batch 3
