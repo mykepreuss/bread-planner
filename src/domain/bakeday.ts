@@ -55,8 +55,8 @@ export function liveSchedule(steps: Step[], done: string[], doneAt: Record<strin
  * latest checked one. A skipped step can still be checked. Before November 22, 2026 only the start of bulk and the
  * turns could be skipped, so an unchecked starter feed held Up next back however far the bake had gone.
  *
- * A step that `plan` starts at the same time as the latest checked one stays open, so checking Preheat first doesn't
- * pass over taking the loaves out of the fridge. The plan's times decide, not the live ones: a check-off more than 3
+ * A step that `plan` starts at the same time as the latest checked one stays open, so with no reheat time, checking the
+ * next batch's bake first doesn't pass over taking the last batch out of the oven. The plan's times decide, not the live ones: a check-off more than 3
  * minutes off moves its own time, and an extra turn for cool dough, which isn't in the plan, can fall due at the planned preshape.
  */
 export function skippedSteps(steps: Step[], done: string[], plan: Step[]) {

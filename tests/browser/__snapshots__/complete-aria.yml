@@ -37,8 +37,8 @@
     - paragraph:
       - strong: 1 batch
       - text: for 2 loaves.
-    - strong: Cold proof, 12h 30m
-    - paragraph: Friday, Nov 20 at 7:20 PM to Saturday, Nov 21 at 7:50 AM
+    - strong: Cold proof, 13h 25m
+    - paragraph: Friday, Nov 20 at 7:20 PM to Saturday, Nov 21 at 8:45 AM
     - text: Overnight cold ferment
     - paragraph: Readiness comes before the clock. Wait until the dough is ready, then check the step. Later steps move to match.
     - region "Bake schedule":
@@ -252,14 +252,6 @@
       - paragraph: Cover the shaped loaves in their baskets and refrigerate overnight.
       - text: Next step in 12h 30m Day 3
       - heading "Saturday, Nov 21" [level=3]
-      - checkbox "Complete Take both loaves out of the fridge" [checked]
-      - time: 7:50 AM
-      - text: Take both loaves out of the fridge
-      - group "Done at":
-        - text: Done at
-        - textbox "Date Take both loaves out of the fridge was done": 2026-11-21
-        - textbox "Time Take both loaves out of the fridge was done": 07:50
-      - paragraph: Allow the loaves to warm while the oven and pots heat.
       - checkbox "Complete Preheat oven and Dutch oven" [checked]
       - time: 7:50 AM
       - text: Preheat oven and Dutch oven
@@ -268,6 +260,14 @@
         - textbox "Date Preheat oven and Dutch oven was done": 2026-11-21
         - textbox "Time Preheat oven and Dutch oven was done": 07:50
       - paragraph: Place the lidded Dutch oven or pots in the oven and heat to 540°F / 282°C. Use one suitable pot per loaf baked at once.
+      - checkbox "Complete Take both loaves out of the fridge" [checked]
+      - time: 7:50 AM
+      - text: Take both loaves out of the fridge
+      - group "Done at":
+        - text: Done at
+        - textbox "Date Take both loaves out of the fridge was done": 2026-11-21
+        - textbox "Time Take both loaves out of the fridge was done": 07:50
+      - paragraph: Take the loaves out about 5 minutes before they go into the oven. They stayed in the fridge while the oven and pots heated.
       - text: Next step in 1h
       - checkbox "Complete Bake covered (both loaves)" [checked]
       - time: 8:50 AM

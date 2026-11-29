@@ -86,7 +86,8 @@ export function MethodGuide({ book }: { book: boolean }) {
             <p>
               <strong>Next batch:</strong> remove baked loaves to a rack, clean the pots and reheat them with their lids
               at the preheat temperature. Wait until they are hot before loading. Keep later refrigerated loaves chilled
-              until their own warm-up; bake only as many as your capacity setting allows.
+              until their own warm-up, or for a Preuss recipe until just before their own bake; bake only as many as
+              your capacity setting allows.
             </p>
           </div>
         </AccordionContent>

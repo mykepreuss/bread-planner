@@ -446,7 +446,12 @@ test('step notes speak to the baker, and mention later batches only when there a
   assert.doesNotMatch(note(house, 'fridge'), /later batches/i);
   assert.match(note(house, 'done'), /Cool each loaf at least 15 minutes before slicing\./);
   house.settings.count = 4;
-  assert.match(note(house, 'fridge'), /Keep later batches chilled until their own warm-up/);
+  // Preuss loaves come out just before they bake (decision 38); Tartine's warm up first.
+  assert.match(note(house, 'fridge'), /Keep later batches chilled until just before their own bake\./);
+  const tartineFour = plan('tartine', (s) => {
+    s.count = 4;
+  });
+  assert.match(note(tartineFour, 'fridge'), /Keep later batches chilled until their own warm-up\./);
   assert.match(note(house, 'out-1'), /Cool each loaf at least 15 minutes before slicing\./);
   const one = plan('tartine', (s) => {
     s.count = 1;

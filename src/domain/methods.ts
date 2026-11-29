@@ -21,8 +21,13 @@ export const HOUSE = {
   /** The sheet's 5-minute rest after shaping and 15-minute basket rest, now one basket rest. */
   basket: 20,
   fridge: 750,
-  /** The loaves warm up while the oven and pots preheat. */
+  /** The oven and pots preheat for an hour while the loaves stay in the fridge. */
   preheat: 60,
+  /**
+   * The loaves come out of the fridge about 5 minutes before they go into the oven. Michael's change on November 29,
+   * 2026 (decision 38): they came out an hour before, as the preheat started, to warm up.
+   */
+  takeOut: 5,
   covered: 20,
   uncovered: 23,
   preheatTo: '540°F / 282°C',

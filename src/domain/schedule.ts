@@ -258,7 +258,9 @@ export function schedule(input: PlanInput): Step[] {
     batches = Math.ceil(count / capacity),
     single = batches === 1;
   const loaves = count === 1 ? 'the loaf' : count === 2 ? 'both loaves' : `all ${count} loaves`;
-  const later = single ? '' : ' Keep later batches chilled until their own warm-up.';
+  const later = single
+    ? ''
+    : ` Keep later batches chilled until ${tartine ? 'their own warm-up' : 'just before their own bake'}.`;
   // Mixed in several bowls, the dough comes together in one container at the start of bulk.
   const bowls = mixingBowls(count, input.mixCapacity ?? 2),
     combine = bowls > 1 ? `Combine ${allBowls(bowls)} in one container. ` : '';
@@ -534,22 +536,24 @@ export function schedule(input: PlanInput): Step[] {
       'fridge',
       'Overnight cold proof',
       at,
-      h.fridge,
+      // The loaves stay cold through the preheat, until they come out to bake (decision 38).
+      h.fridge + h.preheat - h.takeOut,
       `Cover the shaped loaves in their baskets and refrigerate overnight.${later}`,
     );
     at += h.fridge;
     preheat = h.preheat;
     firstBake = at + preheat;
-    warmup = preheat;
+    warmup = h.takeOut;
     covered = h.covered;
     uncovered = h.uncovered;
+    const one = single && count === 1;
     push(
       'warmup',
       'warmup',
       single ? `Take ${loaves} out of the fridge` : 'Take batch 1 out of fridge',
-      at,
+      firstBake - warmup,
       warmup,
-      `Allow ${single ? (count === 1 ? 'the loaf' : 'the loaves') : 'the first batch'} to warm while the oven and pots heat.`,
+      `Take ${single ? (one ? 'the loaf' : 'the loaves') : 'the first batch'} out about 5 minutes before ${one || !single ? 'it goes' : 'they go'} into the oven. ${one || !single ? 'It' : 'They'} stayed in the fridge while the oven and pots heated.`,
     );
   }
   const method = tartine ? TARTINE : HOUSE;
@@ -591,11 +595,13 @@ export function schedule(input: PlanInput): Step[] {
         push(
           `warmup-${n}`,
           'warmup',
-          `Warm batch ${n} (${label})`,
+          tartine ? `Warm batch ${n} (${label})` : `Take batch ${n} out of fridge (${label})`,
           start - warmup,
           warmup,
-          'Remove only this batch from the refrigerator. Later loaves have a longer cold proof.',
-          'Bring the dough back to room temperature before its own bake.',
+          tartine
+            ? 'Remove only this batch from the refrigerator. Later loaves have a longer cold proof.'
+            : 'Take only this batch out, about 5 minutes before it goes into the oven. Later loaves have a longer cold proof.',
+          tartine ? 'Bring the dough back to room temperature before its own bake.' : undefined,
         );
     }
     push(

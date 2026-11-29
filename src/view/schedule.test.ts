@@ -51,25 +51,39 @@ test('with the feed and the autolyse both forgotten, checking the feed late leav
   assert.deepEqual([v.skipped, v.next?.id], [['autolyse'], 'turn4']);
 });
 
-test('Preheat checked before the fridge step it starts with leaves Up next on the fridge step', () => {
+test('Preheat checked with the loaves still in the fridge leaves Up next on taking them out', () => {
+  // The loaves come out 5 minutes before the bake, an hour into the preheat (decision 38).
   let s = chosenPlan();
   const ids = schedule(planOf(s)).map((step) => step.id);
-  for (const id of ids.slice(0, ids.indexOf('warmup'))) s = act.setChecked(s, id, true, NOW);
-  s = act.setChecked(s, 'preheat', true, NOW);
+  for (const id of ids.slice(0, ids.indexOf('preheat') + 1)) s = act.setChecked(s, id, true, NOW);
   const v = scheduleView(s, NOW, String);
   assert.deepEqual([v.skipped, v.next?.id, v.then?.id], [[], 'warmup', 'covered']);
   s = act.setChecked(s, 'covered', true, NOW);
   assert.deepEqual(scheduleView(s, NOW, String).skipped, ['warmup']);
 });
 
-test('Basket rest checked late, after Preheat, still leaves Up next on the fridge step', () => {
-  let s = chosenPlan();
+/** Four loaves, two at once, with no reheat: batch 1 out, the reheat and batch 2's bake start together. */
+const fourAtOnce = () => act.setReheat(act.setOvenCapacity(act.setSetting(chosenPlan(), 'count', 4), 2), 0);
+
+test('batch 2 checked going in before batch 1 out and the reheat it starts with leaves Up next on batch 1 out', () => {
+  let s = fourAtOnce();
   const ids = schedule(planOf(s)).map((step) => step.id);
-  for (const id of ids.slice(0, ids.indexOf('warmup')).filter((id) => id !== 'basket'))
-    s = act.setChecked(s, id, true, NOW);
-  s = act.setChecked(act.setChecked(s, 'preheat', true, NOW), 'basket', true, NOW);
+  for (const id of ids.slice(0, ids.indexOf('out-1'))) s = act.setChecked(s, id, true, NOW);
+  s = act.setChecked(s, 'covered-2', true, NOW);
   const v = scheduleView(s, NOW, String);
-  assert.deepEqual([v.skipped, v.next?.id], [[], 'warmup']);
+  assert.deepEqual([v.skipped, v.next?.id, v.then?.id], [[], 'out-1', 'reheat-2']);
+  s = act.setChecked(s, 'uncovered-2', true, NOW);
+  assert.deepEqual(scheduleView(s, NOW, String).skipped, ['out-1', 'reheat-2']);
+});
+
+test('batch 2 taken out of the fridge late, after it went in, still leaves Up next on batch 1 out', () => {
+  let s = fourAtOnce();
+  const ids = schedule(planOf(s)).map((step) => step.id);
+  for (const id of ids.slice(0, ids.indexOf('out-1')).filter((id) => id !== 'warmup-2'))
+    s = act.setChecked(s, id, true, NOW);
+  s = act.setChecked(act.setChecked(s, 'covered-2', true, NOW), 'warmup-2', true, NOW);
+  const v = scheduleView(s, NOW, String);
+  assert.deepEqual([v.skipped, v.next?.id], [[], 'out-1']);
 });
 
 test('in Tartine, warm bulk checked before the salt step it starts with leaves Up next on the salt step', () => {

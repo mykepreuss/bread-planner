@@ -88,10 +88,10 @@ test('elapsed durations survive daylight-saving changes', () => {
   // In America/Vancouver the clocks go back at 2:00 AM on November 1, 2026, between the feed and the leaven.
   const s = schedule(plan('house', { date: '2026-11-01' }));
   assert.equal((+find(s, 'leaven').at - +find(s, 'feed').at) / 60000, 660);
-  // A cold proof that starts the evening before that change still lasts 12 h 30 min.
+  // A cold proof that starts the evening before that change still lasts 13 h 25 min, to 5 minutes before the bake.
   const w = coldProofWindow(schedule(plan('house', { date: '2026-10-31' })))!;
-  assert.equal(w.minutes, 750);
-  assert.equal((+w.end - +w.start) / 60000, 750);
+  assert.equal(w.minutes, 805);
+  assert.equal((+w.end - +w.start) / 60000, 805);
   // On every day of 2026, each step is as far from the leaven start as on a day with no clock change. In a zone with
   // daylight saving, some of these plans cross a change, so this checks both changes; in a zone without, none can.
   const gaps = (steps: Step[]) => steps.map((x) => [x.id, (+x.at - +find(steps, 'leaven').at) / 60000]);
@@ -225,9 +225,14 @@ test('House autolyse is the leaven’s last 90 minutes, and the cold proof runs 
   assert.equal(find(s, 'autolyse').minutes, 90);
   assert.equal(at('mix'), '2026-10-21 14:00');
   assert.equal(local(w.start), '2026-10-21 19:20');
-  assert.equal(local(w.end), '2026-10-22 07:50');
-  assert.equal(w.minutes, 750);
+  // The loaves stay cold through the hour's preheat from 7:50 and come out at 8:45, 5 minutes before the bake
+  // (decision 38; they came out at 7:50 until then).
+  assert.equal(local(w.end), '2026-10-22 08:45');
+  assert.equal(w.minutes, 805);
   assert.equal(w.overnight, true);
+  assert.equal(at('preheat'), '2026-10-22 07:50');
+  assert.equal(at('warmup'), '2026-10-22 08:45');
+  assert.equal(find(s, 'warmup').minutes, 5);
   assert.equal(at('covered'), '2026-10-22 08:50');
   assert.equal(at('done'), '2026-10-22 10:46');
   // The autolyse is the flours and the first water only, as the record shows; the rest waits for the final mix.
@@ -299,7 +304,7 @@ test('House proof counts elapsed minutes across midnight, and a daytime proof is
     w = coldProofWindow(s)!;
   assert.equal(w.overnight, false);
   assert.equal(find(s, 'fridge').title, 'Cold proof (daytime)');
-  assert.equal((+w.end - +w.start) / 60000, 750);
+  assert.equal((+w.end - +w.start) / 60000, 805);
 });
 
 test('two loaves bake together and finish after one bake cycle', () => {
