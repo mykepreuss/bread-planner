@@ -10,11 +10,12 @@ import { clockText } from './text.ts';
  * Tartine Emmer/Einkorn, from Tartine Book No. 3, page 72: 400 g medium-strong wheat flour, 300 g whole-grain emmer or
  * einkorn flour, 300 g high-extraction wheat flour, 70 g wheat germ, 850 g water, 150 g leaven and 25 g salt, made by
  * the book's master method, which is Tartine Bread's Basic Country Bread. Added at Michael's request on November 23,
- * 2026 (decision 24). Plans start the leaven at 9:00 AM on October 21, 2026, in the local zone.
+ * 2026 (decision 24). Since decision 42 the medium-strong flour is Anita's all-purpose, and the high-extraction flour
+ * half Anita's all-purpose and half whole wheat: 550 g Anita's, 300 g emmer or einkorn and 150 g whole wheat. Plans start the leaven at 9:00 AM on October 21, 2026, in the local zone.
  */
 
 const NOTE =
-  'Disperse the leaven used in the initial water, about 80°F / 27°C. Add the flours and the wheat germ; mix until no dry flour remains. Cover and rest; the book gives 25 to 40 minutes.';
+  "For a flour closer to the book's high-extraction wheat flour, sift the whole-wheat flour first, if you like, and weigh it after sifting; the coarse bran it leaves can coat the loaves. Disperse the leaven used in the initial water, about 80°F / 27°C. Add the flours and the wheat germ; mix until no dry flour remains. Cover and rest; the book gives 25 to 40 minutes.";
 const BRAN = 'For a bran crust, roll the round in coarse bran before it goes into the basket, bran side down.';
 
 const near = (a: number, b: number, message: string) => assert.ok(Math.abs(a - b) < 1e-9, `${message}: ${a} != ${b}`);
@@ -54,15 +55,15 @@ test('Tartine Emmer/Einkorn is on the menu after Country Rye, made the Tartine w
   const r = recipe('emmer');
   assert.deepEqual(
     [r.name, r.method, r.flours, r.late, r.buildFlour, r.addIns, r.autolyse],
-    ['Tartine Emmer/Einkorn', 'tartine', ['white', 'emmer', 'highext'], [], 'white', undefined, undefined],
+    ['Tartine Emmer/Einkorn', 'tartine', ['anita', 'emmer', 'wheat'], [], 'anita', undefined, undefined],
   );
-  assert.deepEqual([FLOUR_NAMES.emmer, FLOUR_NAMES.highext], ['Emmer or einkorn flour', 'High-extraction wheat flour']);
+  assert.equal(FLOUR_NAMES.emmer, 'Emmer or einkorn flour');
   assert.deepEqual(r.initialMix, { note: NOTE });
   assert.deepEqual(r.extras, [{ name: 'Wheat germ', percent: 7 }]);
   assert.equal(r.finalShape, BRAN);
   assert.deepEqual([r.coldProof, r.maxAutolyse], [1080, 40], 'Tartine Country Bread’s fridge and rest');
   // The description names what to buy and when to start (decision 28).
-  assert.match(r.description, /^You'll need emmer or einkorn flour, high-extraction wheat flour and wheat germ\./);
+  assert.match(r.description, /^You'll need emmer or einkorn flour and wheat germ\./);
   assert.match(r.description, /bakes two mornings later/);
   assert.deepEqual(defaultSettings(r), {
     count: 2,
@@ -71,13 +72,13 @@ test('Tartine Emmer/Einkorn is on the menu after Country Rye, made the Tartine w
     leaven: 15,
     salt: 2.5,
     held: 5,
-    flours: { white: 40, emmer: 30, highext: 30 },
+    flours: { anita: 55, emmer: 30, wheat: 15 },
     build: { starter: 15, flour: 100, wheat: 100, water: 200 },
     autolyse: 30,
   });
 });
 
-test('its weights are the book’s table: 400, 300 and 300 g of flour, 70 g wheat germ, 850 g water, 150 g leaven, 25 g salt', () => {
+test('its weights are the book’s table, the high-extraction flour split between Anita’s and whole wheat: 550, 300 and 150 g of flour, 70 g wheat germ, 850 g water, 150 g leaven, 25 g salt', () => {
   const f = formula(recipe('emmer'), defaultSettings(recipe('emmer')))!;
   near(f.total, 2095, 'two loaves');
   near(f.flour, 1000, 'flour');
@@ -89,9 +90,10 @@ test('its weights are the book’s table: 400, 300 and 300 g of flour, 70 g whea
     f.initial,
     [
       ['Leaven used', 150],
-      ['White-bread flour', 400],
+      // 400 g medium-strong and half of the 300 g high-extraction (decision 42).
+      ["Anita's all-purpose flour", 550],
       ['Emmer or einkorn flour', 300],
-      ['High-extraction wheat flour', 300],
+      ['Whole-wheat flour', 150],
       ['Wheat germ', 70],
       ['Water', 800],
     ],

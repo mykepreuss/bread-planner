@@ -6,7 +6,7 @@
     - tab "Ingredients" [selected]
   - text: Recipe
   - combobox "Recipe": Tartine Emmer/Einkorn
-  - paragraph: You'll need emmer or einkorn flour, high-extraction wheat flour and wheat germ. Start the leaven in the evening. With the cold proof, it bakes two mornings later.
+  - paragraph: You'll need emmer or einkorn flour and wheat germ. Start the leaven in the evening. With the cold proof, it bakes two mornings later.
   - tabpanel "Ingredients":
     - text: Your batch Number of loaves
     - spinbutton "Number of loaves": "2"
@@ -26,20 +26,20 @@
           - columnheader "Flour"
           - columnheader "Blend parts"
       - rowgroup:
-        - row "White-bread flour 400 g in this batch · 40% 40 parts":
-          - cell "White-bread flour 400 g in this batch · 40%"
-          - cell "40 parts":
-            - spinbutton "White-bread flour proportion": "40"
+        - row "Anita's all-purpose flour 550 g in this batch · 55% 55 parts":
+          - cell "Anita's all-purpose flour 550 g in this batch · 55%"
+          - cell "55 parts":
+            - spinbutton "Anita's all-purpose flour proportion": "55"
             - text: parts
         - row "Emmer or einkorn flour 300 g in this batch · 30% 30 parts":
           - cell "Emmer or einkorn flour 300 g in this batch · 30%"
           - cell "30 parts":
             - spinbutton "Emmer or einkorn flour proportion": "30"
             - text: parts
-        - row "High-extraction wheat flour 300 g in this batch · 30% 30 parts":
-          - cell "High-extraction wheat flour 300 g in this batch · 30%"
-          - cell "30 parts":
-            - spinbutton "High-extraction wheat flour proportion": "30"
+        - row "Whole-wheat flour 150 g in this batch · 15% 15 parts":
+          - cell "Whole-wheat flour 150 g in this batch · 15%"
+          - cell "15 parts":
+            - spinbutton "Whole-wheat flour proportion": "15"
             - text: parts
     - heading "Leaven, salt & water split" [level=3]:
       - button "Leaven, salt & water split" [expanded]
@@ -63,8 +63,8 @@
       - paragraph: Build quantities per 1,000 g added flour. The amounts made scale with your batch. Mature starter is equal weights flour and water. If the build is empty, the leaven is treated as 100% hydration.
       - text: Mature starter
       - spinbutton "Mature starter": "15"
-      - text: g White-bread flour
-      - spinbutton "White-bread flour": "100"
+      - text: g Anita's all-purpose flour
+      - spinbutton "Anita's all-purpose flour": "100"
       - text: g Whole-wheat flour
       - spinbutton "Whole-wheat flour": "100"
       - text: g Water
@@ -72,7 +72,7 @@
       - text: g
       - term: Mature starter
       - definition: 15 g
-      - term: White-bread flour
+      - term: Anita's all-purpose flour
       - definition: 100 g
       - term: Whole-wheat flour
       - definition: 100 g
@@ -95,12 +95,12 @@
     - text: 86% total hydration 1,047.5 g per loaf 01 / Initial mix and rest
     - term: Leaven used
     - definition: 150 g
-    - term: White-bread flour
-    - definition: 400 g
+    - term: Anita's all-purpose flour
+    - definition: 550 g
     - term: Emmer or einkorn flour
     - definition: 300 g
-    - term: High-extraction wheat flour
-    - definition: 300 g
+    - term: Whole-wheat flour
+    - definition: 150 g
     - term: Wheat germ
     - definition: 70 g
     - term: Water

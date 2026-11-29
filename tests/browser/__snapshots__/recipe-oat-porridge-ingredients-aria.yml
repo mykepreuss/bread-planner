@@ -26,15 +26,15 @@
           - columnheader "Flour"
           - columnheader "Blend parts"
       - rowgroup:
-        - row "High-extraction wheat flour 500 g in this batch · 50% 50 parts":
-          - cell "High-extraction wheat flour 500 g in this batch · 50%"
-          - cell "50 parts":
-            - spinbutton "High-extraction wheat flour proportion": "50"
+        - row "Anita's all-purpose flour 750 g in this batch · 75% 75 parts":
+          - cell "Anita's all-purpose flour 750 g in this batch · 75%"
+          - cell "75 parts":
+            - spinbutton "Anita's all-purpose flour proportion": "75"
             - text: parts
-        - row "White-bread flour 500 g in this batch · 50% 50 parts":
-          - cell "White-bread flour 500 g in this batch · 50%"
-          - cell "50 parts":
-            - spinbutton "White-bread flour proportion": "50"
+        - row "Whole-wheat flour 250 g in this batch · 25% 25 parts":
+          - cell "Whole-wheat flour 250 g in this batch · 25%"
+          - cell "25 parts":
+            - spinbutton "Whole-wheat flour proportion": "25"
             - text: parts
     - heading "Leaven, salt & water split" [level=3]:
       - button "Leaven, salt & water split" [expanded]
@@ -58,8 +58,8 @@
       - paragraph: Build quantities per 1,000 g added flour. The amounts made scale with your batch. Mature starter is equal weights flour and water. If the build is empty, the leaven is treated as 100% hydration.
       - text: Mature starter
       - spinbutton "Mature starter": "15"
-      - text: g White-bread flour
-      - spinbutton "White-bread flour": "100"
+      - text: g Anita's all-purpose flour
+      - spinbutton "Anita's all-purpose flour": "100"
       - text: g Whole-wheat flour
       - spinbutton "Whole-wheat flour": "100"
       - text: g Water
@@ -67,7 +67,7 @@
       - text: g
       - term: Mature starter
       - definition: 15 g
-      - term: White-bread flour
+      - term: Anita's all-purpose flour
       - definition: 100 g
       - term: Whole-wheat flour
       - definition: 100 g
@@ -90,10 +90,10 @@
     - text: 77% total hydration 1,247.5 g per loaf 01 / Initial mix and rest
     - term: Leaven used
     - definition: 150 g
-    - term: High-extraction wheat flour
-    - definition: 500 g
-    - term: White-bread flour
-    - definition: 500 g
+    - term: Anita's all-purpose flour
+    - definition: 750 g
+    - term: Whole-wheat flour
+    - definition: 250 g
     - term: Wheat germ
     - definition: 70 g
     - term: Water

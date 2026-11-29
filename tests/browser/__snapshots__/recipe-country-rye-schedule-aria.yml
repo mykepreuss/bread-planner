@@ -24,7 +24,7 @@
           - checkbox "Bread flour 200 g"
           - text: Bread flour 200 g
           - 'list "Bread flour: what it is made of"':
-            - listitem: White-bread flour 100 g
+            - listitem: Anita's all-purpose flour 100 g
             - listitem: Whole-wheat flour 100 g
       - paragraph:
         - strong: "Ready when:"
@@ -96,7 +96,7 @@
           - checkbox "Bread flour 200 g"
           - text: Bread flour 200 g
           - 'list "Bread flour: what it is made of"':
-            - listitem: White-bread flour 100 g
+            - listitem: Anita's all-purpose flour 100 g
             - listitem: Whole-wheat flour 100 g
       - paragraph:
         - strong: "Ready when:"
@@ -105,7 +105,7 @@
       - checkbox "Complete Mix dough and rest"
       - time: 9:00 PM
       - text: Mix dough and rest
-      - paragraph: Stir the leaven used into the initial water, about 75°F / 24°C, until it disperses. Add the rye and white-bread flour and mix by hand until no dry flour is left. Cover and rest; the book gives 40 to 60 minutes.
+      - paragraph: Stir the leaven used into the initial water, about 75°F / 24°C, until it disperses. Add the rye and Anita's all-purpose flour and mix by hand until no dry flour is left. Cover and rest; the book gives 40 to 60 minutes.
       - list "Mix for the autolyse":
         - listitem:
           - checkbox "Leaven 200 g"
@@ -114,8 +114,8 @@
           - checkbox "Rye flour 170 g"
           - text: Rye flour 170 g
         - listitem:
-          - checkbox "White-bread flour 830 g"
-          - text: White-bread flour 830 g
+          - checkbox "Anita's all-purpose flour 830 g"
+          - text: Anita's all-purpose flour 830 g
         - listitem:
           - checkbox "Water 750 g"
           - text: Water 750 g

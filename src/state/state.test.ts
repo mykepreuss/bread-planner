@@ -370,7 +370,42 @@ test("a House blend saved before Anita's flour keeps its red spring parts, and o
   // Only House had red spring flour before Anita's, and the recipes that kept it were removed on November 22, 2026.
   const tartine = fromV5({ version: 5, plan: { recipes: { tartine: { params: { flour_red: 50 } } } } }, NOW).recipes
     .tartine.settings.flours;
-  assert.deepEqual(tartine, { white: 90, wheat: 10 }, "Tartine doesn't take red spring parts");
+  assert.deepEqual(tartine, { anita: 90, wheat: 10 }, "Tartine doesn't take red spring parts");
+});
+
+test("flour parts saved before decision 42 carry over: white-bread and all-purpose are Anita's, high-extraction half Anita's and half whole wheat", () => {
+  const flours = (recipe: string, saved: Record<string, number>) => {
+    const settings = { ...defaultSettings(recipeById(recipe)!), flours: saved };
+    const plan = { recipe, recipes: { [recipe]: { settings } } };
+    return loadState(storage({ [STORAGE_V6]: JSON.stringify({ version: 6, plan }) }), NOW).recipes[recipe].settings
+      .flours;
+  };
+  // The books' defaults load as the new defaults.
+  assert.deepEqual(flours('tartine', { white: 90, wheat: 10 }), { anita: 90, wheat: 10 });
+  assert.deepEqual(flours('whole-wheat', { wheat: 70, ap: 30 }), { wheat: 70, anita: 30 });
+  assert.deepEqual(flours('country-rye', { rye: 17, white: 83 }), { rye: 17, anita: 83 });
+  assert.deepEqual(flours('emmer', { white: 40, emmer: 30, highext: 30 }), { anita: 55, emmer: 30, wheat: 15 });
+  assert.deepEqual(flours('oat-porridge', { highext: 50, white: 50 }), { anita: 75, wheat: 25 });
+  // Edited parts keep their proportions.
+  assert.deepEqual(flours('tartine', { white: 80, wheat: 20 }), { anita: 80, wheat: 20 });
+  assert.deepEqual(flours('oat-porridge', { highext: 60, white: 40 }), { anita: 70, wheat: 30 });
+  assert.deepEqual(flours('emmer', { white: 50, emmer: 20, highext: 30 }), { anita: 65, emmer: 20, wheat: 15 });
+  // An old part of 0 carries over as 0, so its flour isn't given the default.
+  assert.deepEqual(flours('oat-porridge', { highext: 0, white: 100 }), { anita: 100, wheat: 0 });
+  assert.deepEqual(flours('whole-wheat', { wheat: 100, ap: 0 }), { wheat: 100, anita: 0 });
+  assert.deepEqual(flours('tartine', { white: 0, wheat: 100 }), { anita: 0, wheat: 100 });
+  assert.deepEqual(flours('emmer', { white: 70, emmer: 30, highext: 0 }), { anita: 70, emmer: 30, wheat: 0 });
+  // Only Tartine recipes had these flours: a stray one in a Preuss save is not added in.
+  assert.deepEqual(flours('house', { anita: 80, wheat: 10, rye: 10, white: 50 }), { anita: 80, wheat: 10, rye: 10 });
+  // A save already in the new names loads as it is; an old part that isn't a number is left out.
+  assert.deepEqual(flours('oat-porridge', { anita: 60, wheat: 40 }), { anita: 60, wheat: 40 });
+  assert.deepEqual(flours('tartine', { white: 'lots' as unknown as number, wheat: 10 }), { anita: 90, wheat: 10 });
+  // Version 5 saves named them flour_white and so on.
+  const v5 = fromV5(
+    { version: 5, plan: { recipes: { tartine: { params: { flour_white: 85, flour_wheat: 15 } } } } },
+    NOW,
+  );
+  assert.deepEqual(v5.recipes.tartine.settings.flours, { anita: 85, wheat: 15 });
 });
 
 test('checking a step records the minute, and unchecking forgets it', () => {
@@ -759,8 +794,15 @@ test('Olive and Sesame saved with Original Tartine’s dough load fresh at Preus
   // Original Tartine still uses white and whole-wheat flour, so its save loads as it was, with the default rest
   // after mixing, which saves from then didn't hold (decision 22), and its default flour and water held back
   // (decision 30).
+  // Its white flour is Anita's all-purpose since decision 42.
   const { weight: _weight, reserve: _reserve, ...ratios } = tartineDough;
-  assert.deepEqual(s.recipes.tartine.settings, { ...ratios, loafFlour: 500, held: 5, autolyse: 30 });
+  assert.deepEqual(s.recipes.tartine.settings, {
+    ...ratios,
+    flours: { anita: 90, wheat: 10 },
+    loafFlour: 500,
+    held: 5,
+    autolyse: 30,
+  });
   assert.equal(s.recipes.tartine.bake.doughTemp, 78);
   // The rule is for Olive and Sesame only: Preuss House with a flour it doesn't use keeps its settings and checklist.
   const house = { ...defaultSettings(recipeById('house')!), count: 4 },

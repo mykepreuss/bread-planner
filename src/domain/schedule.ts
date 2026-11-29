@@ -170,7 +170,7 @@ const LEAVEN_CUE =
   'Use when aerated and puffy, and a spoonful floats in room-temperature water. If it sinks, allow more fermentation before mixing.';
 /** The Basic Country Bread's initial mix, for a Tartine recipe without its own `initialMix`. */
 const TARTINE_MIX = {
-  note: 'Disperse the leaven used in the initial water, about 80°F / 27°C. Add white and whole-wheat flour; mix until no dry flour remains. Cover and rest; the book gives 25 to 40 minutes.',
+  note: "Disperse the leaven used in the initial water, about 80°F / 27°C. Add Anita's all-purpose and whole-wheat flour; mix until no dry flour remains. Cover and rest; the book gives 25 to 40 minutes.",
 };
 const gram = (n: number) => `${Math.round(n * 10) / 10} g`;
 

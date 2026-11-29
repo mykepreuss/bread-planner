@@ -16,12 +16,13 @@ import { clockText } from './text.ts';
  * 2 parts water to 1 part rolled oats, cooked until creamy, about 15 minutes, and spread thin to cool. Added at
  * Michael's request on November 23, 2026 (decision 27). The same day he took five lessons from The Perfect Loaf's Oat
  * Porridge Sourdough (decision 29): the porridge cooked covered on lower heat, a 1-hour rest, 35 minutes uncovered,
- * warnings about water and clumps at the add-in step, and whole rolled oats for the coat. Plans start the leaven at
- * 9:00 AM on October 21, 2026, in the local zone.
+ * warnings about water and clumps at the add-in step, and whole rolled oats for the coat. Since decision 42 the
+ * medium-strong flour is Anita's all-purpose, and the high-extraction flour half Anita's all-purpose and half whole
+ * wheat: 750 g Anita's and 250 g whole wheat. Plans start the leaven at 9:00 AM on October 21, 2026, in the local zone.
  */
 
 const NOTE =
-  'Disperse the leaven used in the initial water, about 80°F / 27°C. Add the flours and the wheat germ; mix until no dry flour remains. Cover and rest about an hour: longer than the book’s 25 to 40 minutes, so the dough stretches to take the porridge.';
+  "For a flour closer to the book's high-extraction wheat flour, sift the whole-wheat flour first, if you like, and weigh it after sifting. Disperse the leaven used in the initial water, about 80°F / 27°C. Add the flours and the wheat germ; mix until no dry flour remains. Cover and rest about an hour: longer than the book’s 25 to 40 minutes, so the dough stretches to take the porridge.";
 const OATS = 'For an oat crust, roll the round in whole rolled oats before it goes into the basket, oat side down.';
 const ADD_NOTE =
   "Add the cooled porridge. Work it in gently by hand, folding and pinching, until it is evenly spread through the dough. Don't add extra water: the porridge releases water during bulk. At each turn after this, pinch apart any clumps of porridge. Then carry on with bulk as planned.";
@@ -79,7 +80,8 @@ test('Tartine Oat Porridge is last on the menu, made the Tartine way with two fl
   const r = recipe('oat-porridge');
   assert.deepEqual(
     [r.name, r.method, r.flours, r.late, r.buildFlour, r.autolyse],
-    ['Tartine Oat Porridge', 'tartine', ['highext', 'white'], [], 'white', undefined],
+    // Medium-strong flour is Anita's all-purpose, and high-extraction half Anita's and half whole wheat (decision 42).
+    ['Tartine Oat Porridge', 'tartine', ['anita', 'wheat'], [], 'anita', undefined],
   );
   assert.deepEqual(r.initialMix, { note: NOTE });
   assert.deepEqual(r.extras, [{ name: 'Wheat germ', percent: 7 }]);
@@ -108,14 +110,14 @@ test('Tartine Oat Porridge is last on the menu, made the Tartine way with two fl
     leaven: 15,
     salt: 2.5,
     held: 5,
-    flours: { highext: 50, white: 50 },
+    flours: { anita: 75, wheat: 25 },
     build: { starter: 15, flour: 100, wheat: 100, water: 200 },
     // A 1-hour rest with the leaven in (decision 29).
     autolyse: 60,
   });
 });
 
-test('its weights are the book’s table without the almonds and oil: 500 and 500 g of flour, 70 g wheat germ, 750 g water, 150 g leaven, 25 g salt, 500 g porridge', () => {
+test('its weights are the book’s table without the almonds and oil, the high-extraction flour split between Anita’s and whole wheat: 750 and 250 g of flour, 70 g wheat germ, 750 g water, 150 g leaven, 25 g salt, 500 g porridge', () => {
   const r = recipe('oat-porridge'),
     f = formula(r, defaultSettings(r))!;
   near(f.total, 2495, 'two loaves: the book’s 2,745 g less 200 g almonds and 50 g oil');
@@ -129,8 +131,9 @@ test('its weights are the book’s table without the almonds and oil: 500 and 50
     f.initial,
     [
       ['Leaven used', 150],
-      ['High-extraction wheat flour', 500],
-      ['White-bread flour', 500],
+      // The 500 g medium-strong and half the 500 g high-extraction, then the other half.
+      ["Anita's all-purpose flour", 750],
+      ['Whole-wheat flour', 250],
       ['Wheat germ', 70],
       ['Water', 700],
     ],
