@@ -1760,3 +1760,36 @@ On the live site, in a fresh headless browser at 393 px:
 - No console errors.
 
 Not verified: a real phone, a screen reader, or Michael's own saved data.
+
+## The screen stays on, November 29, 2026: released and verified live
+
+Why: Michael asked that his phone not dim or sleep while he looks at the planner. He was offered four choices: hands-on stretches, a switch, the whole bake, or whenever it's open. He chose "Whenever it's open". Branch `keep-screen-on`, from `main` at `a029637`.
+
+Change (decision 43 in docs/BEHAVIOUR.md):
+- `src/components/wakeLock.ts`: `keepScreenOn` holds a Screen Wake Lock while the page is visible. It takes the lock again on `visibilitychange`, because the browser releases it when the page is hidden.
+- If a request is refused, it tries again on `pointerdown`, `click` or `keydown`. WebKit refuses the first request until the page has been touched, and allows later requests without a tap.
+- It does nothing without `navigator.wakeLock`, and it returns a stop function.
+- `src/App.tsx` starts it on mount.
+- Nothing is saved.
+- A page left open in front keeps the screen on, so the battery runs down through a long wait unless he locks the phone.
+
+Tests:
+- 6 unit tests in `src/components/wakeLock.test.ts`, added to `npm test`.
+- A browser test with a stand-in wake lock.
+- No snapshot changes.
+
+Independent check (the verifier): passed. It compared the code with WebKit's Screen Wake Lock source and ran 13 mutations, catching 11. Following its suggestions, `click` was added to the retries and a test now covers the pending-request guard; that test fails without the guard.
+
+Evidence (this session, on `f9d63de`): `npm test` passed 226 of 226; `npm run build` 0 errors, 0 warnings; `npm run test:browser` 69 of 69.
+
+Release:
+- Pull request 65 merged as `17854e1` on Michael's "Merge and deploy", after the Vercel preview passed.
+- The production deployment (Vercel inspector `4VpPp1NwT6ryT4x41DErLkrdj5wY`) completed.
+- `node scripts/verify-deployment.mjs https://bread.assemblydigital.com` passed (bundle `App.CU5OCj_t.js`).
+
+On the live site, in a fresh headless browser at 393 px with touch and a stand-in wake lock:
+- A browser that allows it at once got one `screen` lock on load, and a tap asked for nothing more.
+- A Safari-like browser that refuses until touched was refused on load, then granted the lock at the first tap.
+- No console errors.
+
+Not verified: a real iPhone, including Low Power Mode.
