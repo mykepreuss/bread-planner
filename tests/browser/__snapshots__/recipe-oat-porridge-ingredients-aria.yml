@@ -6,14 +6,14 @@
     - tab "Ingredients" [selected]
   - text: Recipe
   - combobox "Recipe": Tartine Oat Porridge
-  - paragraph: Cook oat porridge the morning you mix. It goes in after Turn 2, with almonds and almond oil if you like. Start the leaven in the evening. With the cold proof, it bakes two mornings later.
+  - paragraph: Cook oat porridge the morning you mix. It goes in after Turn 2. Start the leaven in the evening. With the cold proof, it bakes two mornings later.
   - tabpanel "Ingredients":
     - text: Your batch Number of loaves
     - spinbutton "Number of loaves": "2"
     - text: loaves Flour per loaf
     - spinbutton "Flour per loaf": "500"
     - text: g
-    - paragraph: Makes 1,372.5 g of dough per loaf.
+    - paragraph: Makes 1,247.5 g of dough per loaf.
     - text: Total hydration
     - spinbutton "Total hydration": "77"
     - text: "%"
@@ -85,9 +85,9 @@
       - button "Recipe defaults" [expanded]
     - region "Recipe defaults":
       - button "Restore recipe defaults"
-    - text: 2,745g
+    - text: 2,495g
     - paragraph: Total dough for 2 loaves
-    - text: 77% total hydration 1,372.5 g per loaf 01 / Initial mix and rest
+    - text: 77% total hydration 1,247.5 g per loaf 01 / Initial mix and rest
     - term: Leaven used
     - definition: 150 g
     - term: High-extraction wheat flour
@@ -106,8 +106,6 @@
     - text: 03 / Add-ins Work in after Turn 2. The book's weights, scaled to your batch.
     - list:
       - listitem: 500 g cooked oat porridge, cooled
-      - listitem: 200 g almonds, toasted and coarsely chopped (optional)
-      - listitem: 50 g almond oil (optional)
     - strong: 1,000 g
     - text: added flour
     - strong: 750 g

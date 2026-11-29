@@ -76,7 +76,7 @@ test('total hydration includes only the used leaven while every recipe quantity 
     'country-rye': (900 / 1100) * 100,
     // 850 g water and 75 g in the leaven over 1,000 g flour and 75 g in the leaven; wheat germ is not flour.
     emmer: (925 / 1075) * 100,
-    // 750 g water and 75 g in the leaven over the same; the porridge, almonds and oil go in later and are not counted.
+    // 750 g water and 75 g in the leaven over the same; the porridge goes in later and is not counted.
     'oat-porridge': (825 / 1075) * 100,
   };
   const recipes = JSON.stringify(RECIPES);

@@ -96,7 +96,7 @@ const maybe = (name: string, optional?: boolean) => (optional ? `${name} (option
 /**
  * The add-in step's tick-offs, scaled as `addInLines` scales them: a weighed add-in by its grams, a measured one by the
  * book's measure. Michael's request on November 28, 2026: the add-ins are ticked off like the final mix. The id comes
- * from the name without "(optional)", so the porridge, almonds and almond oil keep the ids they were saved under.
+ * from the name without "(optional)", so the porridge keeps the id it was saved under.
  */
 export function addInTicks(
   addIns: AddIns,
