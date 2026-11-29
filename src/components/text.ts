@@ -13,3 +13,23 @@ export const loafText = (n: number) =>
 export function whenText(at: Date, now: number) {
   return dateString(at) === dateString(new Date(now)) ? timeText(at) : `${calendarText(at)} at ${timeText(at)}`;
 }
+
+/**
+ * How a batch splits into mixes, under the "One mix makes up to" field: what the setting means for this batch, and
+ * that it is shared. The field was "Loaves per mix" until Michael found it confusing next to "Number of loaves"
+ * (decision 41). Each mix is made in its own bowl, as the steps' Bowl 1, Bowl 2 lists show.
+ */
+export function bowlNote(count: number, bowls: number) {
+  const each = count / bowls,
+    split =
+      bowls === 1
+        ? count === 1
+          ? 'The loaf in one mix.'
+          : count === 2
+            ? 'Both loaves in one mix.'
+            : `All ${count} loaves in one mix.`
+        : Number.isInteger(each)
+          ? `${count} loaves means ${bowls} mixes of ${each} ${each === 1 ? 'loaf' : 'loaves'} each, in separate bowls.`
+          : `${count} loaves means ${bowls} equal mixes, in separate bowls.`;
+  return `${split} Applies to every recipe.`;
+}

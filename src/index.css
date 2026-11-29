@@ -1342,6 +1342,13 @@ h2 {
   font-weight: 600;
   padding-top: 18px;
 }
+/* A note under one field, saying what its value means for this batch. */
+.field-hint {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--muted-foreground);
+  line-height: 1.5;
+}
 .field-note {
   margin: 20px 0 0;
   font-size: 14px;
@@ -1729,6 +1736,16 @@ h2 {
   }
   .schedule-sidebar .field-grid {
     grid-template-columns: 1fr 1fr;
+  }
+  /*
+   * Side by side, each field's label, box and note share rows with its neighbour's, so the boxes line up whatever is
+   * under them: the note under "One mix makes up to" (decision 41) would otherwise push "Number of loaves" down.
+   */
+  .schedule-sidebar .field-grid .number-field {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
   }
   .section-heading {
     flex-wrap: wrap;

@@ -476,7 +476,7 @@ test('a new date or time clears the final-mix ticks while nothing is checked, as
   assert.deepEqual(selected(act.clearChecklist(ticked)).bake.added, []);
 });
 
-test('loaves per mix is shared by every recipe, saved, and falls back to 2 when missing or not a whole number of 1 or more', () => {
+test('the loaves one mix makes is shared by every recipe, saved, and falls back to 2 when missing or not a whole number of 1 or more', () => {
   const s = act.setMixCapacity(plan(), 3);
   assert.equal(s.mixCapacity, 3);
   assert.equal(planOf(act.selectRecipe(s, 'tartine')).mixCapacity, 3);

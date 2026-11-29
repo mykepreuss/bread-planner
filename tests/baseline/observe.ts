@@ -95,7 +95,7 @@ export type PlanInput = {
   anchor?: 'leaven' | 'done';
   proof?: 'cold' | 'warm';
   ovenCapacity?: number;
-  /** Loaves per mix; 2 when not given. */
+  /** The most loaves one mix makes; 2 when not given. */
   mixCapacity?: number;
   reheat?: number;
   tempUnit?: 'F' | 'C';
