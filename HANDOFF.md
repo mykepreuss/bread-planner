@@ -1686,3 +1686,30 @@ Evidence (this session, on `bf6d2f7`): `npm test` passed 217 of 217; `npm run bu
 Release: pull request 61 merged as `c7f5f21` on Michael's "Merge and deploy", after the Vercel preview passed on `bf6d2f7`. The production deployment (Vercel inspector `HZBBJUFEL3qAqD4eGN3kdrC3iyoL`) completed, and `node scripts/verify-deployment.mjs https://bread.assemblydigital.com` passed (bundle `App.Tm86VF9-.js`). On the live site, in a fresh headless browser with the clock at noon on November 29: Preuss Country Bread's preheat at 7:05 AM, take-out at 8:00 with the new note, bake at 8:05, and the cold proof card "Cold proof, 13h 25m" from 6:35 PM to 8:00 AM. Olive's take-out at 8:00 and bake at 8:05, with no nuts on either tab. Oat Porridge showed no almonds, 2,495 g and 1,247.5 g per loaf. Tartine Country Bread still warms the loaves at 7:10 for an 8:10 bake. No console errors.
 
 Not verified: a real phone, or Michael's own saved data.
+
+## Preuss bake at 525°F, six turns, and centred step times, November 29, 2026: released and verified live
+
+Why: Michael gave the Preuss loaf's bake (preheat to 525°F, reduce to 460°F for 20 minutes covered, then 30 minutes uncovered) and asked for Olive and Sesame to match the Preuss method with their own ingredients. He asked for the time between steps to be centred vertically between them. He then asked for one turn fewer, six at most, one more than Tartine Country Bread's five. Asked about it, he chose to shorten bulk by 30 minutes and lengthen the cold proof by 30, and to keep the two extra turns for cool dough. Branch `preuss-bake-525`, from `main` at `fc97d87`.
+
+Change (decisions 39 and 40 in docs/BEHAVIOUR.md):
+- `src/domain/methods.ts`: House `preheatTo` is 525°F / 274°C (was 540°F / 282°C), `uncovered` 30 (was 23), `turns` 6 (was 7), and `fridge` 780 (was 750). Bulk is 3½ hours, with preshape at 5:45 PM and the fridge at 6:50 PM by default. The preheat, take-out and bake keep their times, and the cold proof shows 13 h 55 min. Each batch comes out 7 minutes later for every batch so far (9:40 by default). Olive and Sesame already followed the Preuss method step for step, so they change with it; tests now check their bake and turn count. Tartine is unchanged.
+- The dough-temperature estimate counts 3½ hours as bulk at 78°F, so estimates are ⅞ of what they were. Cool dough gains at most two turns, eight in all, and is capped from about 71°F.
+- `src/index.css`: `.step-gap` sits at `top: calc(50% + 34px)` with `translate(-50%, -50%)`, centred between this step's checkbox and the next one's. It used to sit on the step's bottom edge, up to 252 px low under a long note. A new browser test checks it at 375 and 1280 px, and fails on the old CSS.
+
+Record: Preuss method plans and saved-data cases changed. These cases changed: "71°F dough gains two turns, then rests" (was 72°F), "55°F dough stops at eight turns", and the dough-check case, which now stops after Turn 5 at 5:20 PM. The browser record's dough-check screen now opens at 4:25 PM with Turn 4 due. Step counts on a fresh Preuss plan are 21 rather than 22.
+
+Independent check (the verifier, one pass per commit):
+- **Bake and layout:** met, except one decision 39 sentence that miscounted the delay across batches; fixed.
+- **Six turns:** the schedule matched across 2,700 Preuss plans, Tartine was identical, and 7-turn saves still load. It failed one recorded case that no longer reached the dough check. That case was fixed without a re-check, under relaxed verification; a deliberately broken dough check now fails 2 tests. Side effects were added to decision 40: a bake preshaped on the old plan shows 30 minutes behind, an old finished save says "Bulk took 4h.", and a fridge that started between midnight and 12:30 AM is now overnight.
+
+Evidence (this session, on `826317a`): `npm test` passed 218 of 218; `npm run build` 0 errors, 0 warnings; `npm run test:browser` 67 of 67.
+
+Release: pull request 62 was merged as `2a72446` on Michael's "Merge and deploy", after the Vercel preview passed on `826317a`. The production deployment (Vercel inspector `58oWAECRXsfACASq1umsWZRFXYwp`) completed, and `node scripts/verify-deployment.mjs https://bread.assemblydigital.com` passed (bundle `App.DNFhORhL.js`).
+
+On the live site, in a fresh headless browser with the clock at noon on November 29:
+- Preuss Country Bread, Olive and Sesame each showed six turns from 2:00 to 4:30 PM, preshape at 5:00, the fridge at 6:05 PM, and preheat to 525°F / 274°C at 7:05 AM. Then take-out at 8:00, bake covered at 8:05, lid off at 8:25 ("Continue at 460°F / 238°C") and out at 8:55, with the cold proof card at 13h 55m.
+- Tartine Country Bread still had five turns and its 500°F / 450°F oven.
+- 18 step times at 1280 and 375 px were within 0.01 px of centre.
+- No console errors.
+
+Not verified: a real phone, or Michael's own saved data.
