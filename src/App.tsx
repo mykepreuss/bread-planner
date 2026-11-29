@@ -12,6 +12,7 @@ import { PlannerContext } from '@/components/calculator';
 import { ScheduleTab } from '@/components/ScheduleTab';
 import { IngredientsTab } from '@/components/IngredientsTab';
 import { MethodGuide } from '@/components/MethodGuide';
+import { keepScreenOn } from '@/components/wakeLock';
 
 /** The saved planner. When browser storage can't be read the planner starts fresh. */
 function load() {
@@ -33,6 +34,8 @@ function App() {
       /* Keep the planner usable when browser storage is unavailable. */
     }
   }, [state]);
+  // The screen stays on while the planner is open and in front (decision 43).
+  useEffect(() => keepScreenOn({ document, wakeLock: navigator.wakeLock }), []);
   const planner = useMemo(() => ({ state, update: setState }), [state]);
   const { recipe } = selected(state),
     book = recipe.method === 'tartine';
