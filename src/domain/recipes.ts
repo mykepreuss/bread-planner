@@ -11,15 +11,18 @@ import { HOUSE, TARTINE } from './methods.ts';
  * (decision 17). Ids are unchanged, and code comments still use the shorter names.
  */
 
-export type FlourKey = 'anita' | 'white' | 'wheat' | 'rye' | 'ap' | 'emmer' | 'highext';
+/**
+ * The flours the recipes use. Anita's all-purpose flour is the white flour of every recipe: the Tartine recipes'
+ * white-bread flour and all-purpose flour since decision 42, when Michael found it is bread-flour strength (at least
+ * 12.5% protein, from Canadian hard red spring wheat). The books' high-extraction wheat flour is half Anita's
+ * all-purpose and half whole wheat, sifted if he likes.
+ */
+export type FlourKey = 'anita' | 'wheat' | 'rye' | 'emmer';
 export const FLOUR_NAMES: Record<FlourKey, string> = {
   anita: "Anita's all-purpose flour",
-  white: 'White-bread flour',
   wheat: 'Whole-wheat flour',
   rye: 'Rye flour',
-  ap: 'All-purpose flour',
   emmer: 'Emmer or einkorn flour',
-  highext: 'High-extraction wheat flour',
 };
 
 /** A flour name as it reads mid-sentence: lowercase, except a name that starts with a proper noun. */
@@ -118,7 +121,7 @@ const preussDefaults = (): Settings => ({
 
 /** The initial mix of Tartine Book No. 3's Emmer/Einkorn; Oat Porridge's rests longer (decision 29). */
 const BOOK_3_MIX = {
-  note: 'Disperse the leaven used in the initial water, about 80°F / 27°C. Add the flours and the wheat germ; mix until no dry flour remains. Cover and rest; the book gives 25 to 40 minutes.',
+  note: "For a flour closer to the book's high-extraction wheat flour, sift the whole-wheat flour first, if you like, and weigh it after sifting; the coarse bran it leaves can coat the loaves. Disperse the leaven used in the initial water, about 80°F / 27°C. Add the flours and the wheat germ; mix until no dry flour remains. Cover and rest; the book gives 25 to 40 minutes.",
 };
 
 export const RECIPES: Recipe[] = [
@@ -138,9 +141,9 @@ export const RECIPES: Recipe[] = [
     name: 'Tartine Country Bread',
     description: 'Start the leaven in the evening. With the cold proof, it bakes two mornings later.',
     method: 'tartine',
-    flours: ['white', 'wheat'],
+    flours: ['anita', 'wheat'],
     late: [],
-    buildFlour: 'white',
+    buildFlour: 'anita',
     // Michael's choice on November 23, 2026 (decision 21), so a cold-proofed bake keeps out of quiet hours: the loaves
     // proof 18 hours in the fridge, not 12, so a leaven from 9:00 to 10:30 PM keeps every step out of them. The book's
     // 30-minute rest with the leaven in stays, so the fridge is the only change from the book; Preuss Country Bread is
@@ -148,7 +151,7 @@ export const RECIPES: Recipe[] = [
     coldProof: 1080,
     // The book gives 25 to 40 minutes for the rest with the leaven in (decision 23).
     maxAutolyse: 40,
-    // 900 g white, 100 g whole wheat; 750 g water with 50 g held back; 200 g leaven; 20 g salt; 1 tbsp (15 g) starter;
+    // 900 g white (Anita's all-purpose since decision 42), 100 g whole wheat; 750 g water with 50 g held back; 200 g leaven; 20 g salt; 1 tbsp (15 g) starter;
     // 1,970 g of dough.
     defaults: {
       count: 2,
@@ -157,7 +160,7 @@ export const RECIPES: Recipe[] = [
       leaven: 20,
       salt: 2,
       held: share(50, 1000),
-      flours: { white: 90, wheat: 10 },
+      flours: { anita: 90, wheat: 10 },
       build: { starter: 15, flour: 100, wheat: 100, water: 200 },
       autolyse: TARTINE.rest,
     },
@@ -237,21 +240,21 @@ export const RECIPES: Recipe[] = [
     description:
       'Start the leaven in the evening. With the cold proof, it bakes two mornings later. Whole wheat ferments fast: if the dough runs lively, lower the leaven toward 15%.',
     method: 'tartine',
-    flours: ['wheat', 'ap'],
+    flours: ['wheat', 'anita'],
     late: [],
-    buildFlour: 'white',
+    buildFlour: 'anita',
     // Michael's choices on November 22, 2026 (decision 16), so a cold-proofed bake keeps out of quiet hours. The book
     // rests this dough 40 to 60 minutes with the leaven in. Instead the flour and water rest 2 hours on their own, as
     // the leaven finishes: SourdoughGuru's autolyse guide gives 1 to 2 hours at room temperature for dough that is
     // mostly whole wheat, and The Perfect Loaf's keeps the levain out. The loaves then proof 18½ hours in the fridge,
     // not 12, so a leaven from 9:00 to 10:30 PM keeps every step out of quiet hours and bakes two mornings later.
     autolyse: {
-      note: 'Mix the whole-wheat and all-purpose flour with the initial water, about 75°F / 24°C, by hand until no dry flour is left. Cover and rest while the leaven finishes, so the bran softens before the leaven goes in.',
+      note: "Mix the whole-wheat flour and Anita's all-purpose flour with the initial water, about 75°F / 24°C, by hand until no dry flour is left. Cover and rest while the leaven finishes, so the bran softens before the leaven goes in.",
     },
     coldProof: 1110,
     // SourdoughGuru gives 1 to 2 hours at room temperature for dough that is half whole wheat or more (decision 23).
     maxAutolyse: 120,
-    // Tartine Bread, page 114: 700 g whole wheat, 300 g all-purpose; 800 g water; 200 g leaven, built as for Original
+    // Tartine Bread, page 114: 700 g whole wheat, 300 g all-purpose (Anita's since decision 42); 800 g water; 200 g leaven, built as for Original
     // Tartine; 20 g salt. The page doesn't say how much water waits for the salt; 50 g is assumed, as for the Basic
     // Country Bread.
     defaults: {
@@ -261,7 +264,7 @@ export const RECIPES: Recipe[] = [
       leaven: 20,
       salt: 2,
       held: share(50, 1000),
-      flours: { wheat: 70, ap: 30 },
+      flours: { wheat: 70, anita: 30 },
       build: { starter: 15, flour: 100, wheat: 100, water: 200 },
       autolyse: 120,
     },
@@ -272,11 +275,11 @@ export const RECIPES: Recipe[] = [
     description:
       'A mild, barely sour rye. Use medium-fine whole rye. Start the leaven in the evening. With the cold proof, it bakes two mornings later.',
     method: 'tartine',
-    flours: ['rye', 'white'],
+    flours: ['rye', 'anita'],
     late: [],
-    buildFlour: 'white',
+    buildFlour: 'anita',
     initialMix: {
-      note: 'Stir the leaven used into the initial water, about 75°F / 24°C, until it disperses. Add the rye and white-bread flour and mix by hand until no dry flour is left. Cover and rest; the book gives 40 to 60 minutes.',
+      note: "Stir the leaven used into the initial water, about 75°F / 24°C, until it disperses. Add the rye and Anita's all-purpose flour and mix by hand until no dry flour is left. Cover and rest; the book gives 40 to 60 minutes.",
     },
     // Michael's choice on November 22, 2026 (decision 20), so a cold-proofed bake keeps out of quiet hours: the loaves
     // proof 17½ hours in the fridge, not 12, so a leaven from 9:00 to 10:30 PM keeps every step out of them. The book's
@@ -295,7 +298,7 @@ export const RECIPES: Recipe[] = [
       leaven: 20,
       salt: 2,
       held: share(50, 1000),
-      flours: { rye: 17, white: 83 },
+      flours: { rye: 17, anita: 83 },
       build: { starter: 15, flour: 100, wheat: 100, water: 200 },
       // The book's 50-minute rest with the leaven in, the middle of its 40 to 60.
       autolyse: 50,
@@ -308,12 +311,13 @@ export const RECIPES: Recipe[] = [
     id: 'emmer',
     name: 'Tartine Emmer/Einkorn',
     description:
-      "You'll need emmer or einkorn flour, high-extraction wheat flour and wheat germ. Start the leaven in the evening. With the cold proof, it bakes two mornings later.",
+      "You'll need emmer or einkorn flour and wheat germ. Start the leaven in the evening. With the cold proof, it bakes two mornings later.",
     method: 'tartine',
-    // Medium-strong wheat flour is the white-bread flour here, a choice made for Michael (decision 24).
-    flours: ['white', 'emmer', 'highext'],
+    // Medium-strong wheat flour is Anita's all-purpose, and the high-extraction wheat flour half Anita's all-purpose and
+    // half whole wheat (decision 42; the white-bread flour and a flour of its own until then).
+    flours: ['anita', 'emmer', 'wheat'],
     late: [],
-    buildFlour: 'white',
+    buildFlour: 'anita',
     initialMix: BOOK_3_MIX,
     extras: [{ name: 'Wheat germ', percent: 7 }],
     finalShape: 'For a bran crust, roll the round in coarse bran before it goes into the basket, bran side down.',
@@ -331,7 +335,7 @@ export const RECIPES: Recipe[] = [
       leaven: 15,
       salt: 2.5,
       held: share(50, 1000),
-      flours: { white: 40, emmer: 30, highext: 30 },
+      flours: { anita: 55, emmer: 30, wheat: 15 },
       build: { starter: 15, flour: 100, wheat: 100, water: 200 },
       autolyse: TARTINE.rest,
     },
@@ -349,13 +353,14 @@ export const RECIPES: Recipe[] = [
     description:
       'Cook oat porridge the morning you mix. It goes in after Turn 2. Start the leaven in the evening. With the cold proof, it bakes two mornings later.',
     method: 'tartine',
-    // Medium-strong wheat flour is the white-bread flour, as for Emmer/Einkorn (decision 24).
-    flours: ['highext', 'white'],
+    // As for Emmer/Einkorn, medium-strong wheat flour is Anita's all-purpose, and the high-extraction wheat flour half
+    // Anita's all-purpose and half whole wheat (decision 42).
+    flours: ['anita', 'wheat'],
     late: [],
-    buildFlour: 'white',
+    buildFlour: 'anita',
     // The book's mix, resting an hour rather than its 25 to 40 minutes (decision 29).
     initialMix: {
-      note: 'Disperse the leaven used in the initial water, about 80°F / 27°C. Add the flours and the wheat germ; mix until no dry flour remains. Cover and rest about an hour: longer than the book’s 25 to 40 minutes, so the dough stretches to take the porridge.',
+      note: "For a flour closer to the book's high-extraction wheat flour, sift the whole-wheat flour first, if you like, and weigh it after sifting. Disperse the leaven used in the initial water, about 80°F / 27°C. Add the flours and the wheat germ; mix until no dry flour remains. Cover and rest about an hour: longer than the book’s 25 to 40 minutes, so the dough stretches to take the porridge.",
     },
     extras: [{ name: 'Wheat germ', percent: 7 }],
     addIns: {
@@ -405,7 +410,7 @@ export const RECIPES: Recipe[] = [
       leaven: 15,
       salt: 2.5,
       held: share(50, 1000),
-      flours: { highext: 50, white: 50 },
+      flours: { anita: 75, wheat: 25 },
       build: { starter: 15, flour: 100, wheat: 100, water: 200 },
       autolyse: 60,
     },

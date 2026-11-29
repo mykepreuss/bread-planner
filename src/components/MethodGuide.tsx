@@ -45,8 +45,8 @@ export function MethodGuide({ book }: { book: boolean }) {
         <AccordionContent>
           <div className="guide-copy">
             <p>
-              Make a reserve of equal weights white-bread and whole-wheat flour, such as 1,000 g of each. It covers
-              repeated feedings, not one dough batch.
+              Make a reserve of equal weights Anita's all-purpose and whole-wheat flour, such as 1,000 g of each. It
+              covers repeated feedings, not one dough batch.
             </p>
             <p>
               In a jar, mix 100 g warm water, about 80°F / 27°C, with 100 g of the flour blend. Cover with a towel and

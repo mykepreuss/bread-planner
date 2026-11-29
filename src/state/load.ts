@@ -99,9 +99,41 @@ function flourAndHeld(
   return { loafFlour, held, snap };
 }
 
+/**
+ * The flours the Tartine recipes named before decision 42, and what each is now: white-bread flour and all-purpose
+ * flour are Anita's all-purpose, and high-extraction wheat flour is half Anita's all-purpose and half whole wheat.
+ */
+const OLD_FLOURS: Record<string, Partial<Record<FlourKey, number>>> = {
+  white: { anita: 1 },
+  ap: { anita: 1 },
+  highext: { anita: 0.5, wheat: 0.5 },
+};
+
+/**
+ * `get`, with the parts of a Tartine recipe's save that names flours from before decision 42 carried over: each old
+ * flour's parts, 0 included, go to the flours it is now, added to any parts the save already gives them. A save
+ * without the old flours, or of a House-method recipe, which never had them, reads as it is.
+ */
+function withOldFlours(recipe: Recipe, get: (field: string) => unknown) {
+  if (recipe.method !== 'tartine') return get;
+  const part = (n: unknown) => (isFinite(n) && n >= 0 ? n : undefined);
+  const old = Object.entries(OLD_FLOURS).flatMap(([name, into]) => {
+    const n = part(get(`flour:${name}`));
+    return n === undefined ? [] : [{ n, into }];
+  });
+  if (old.length === 0) return get;
+  return (field: string) => {
+    if (!field.startsWith('flour:')) return get(field);
+    const k = field.slice(6) as FlourKey,
+      into = old.filter((o) => o.into[k] !== undefined);
+    return into.length > 0 ? (part(get(field)) ?? 0) + into.reduce((sum, o) => sum + o.n * o.into[k]!, 0) : get(field);
+  };
+}
+
 /** Reads a recipe's settings through `get`, which names each value as the save does. */
-function settingsFrom(recipe: Recipe, get: (field: string) => unknown): Settings {
-  const d = defaultSettings(recipe);
+function settingsFrom(recipe: Recipe, saved: (field: string) => unknown): Settings {
+  const d = defaultSettings(recipe),
+    get = withOldFlours(recipe, saved);
   // The autolyse is read below, against the recipe's own longest.
   const scalar = (key: 'count' | 'hydration' | 'leaven' | 'salt') => setting(key, get(key), d[key]);
   const ratios = { hydration: scalar('hydration'), leaven: scalar('leaven'), salt: scalar('salt') },

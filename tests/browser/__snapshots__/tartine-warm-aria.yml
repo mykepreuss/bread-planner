@@ -24,7 +24,7 @@
           - checkbox "Bread flour 100 g"
           - text: Bread flour 100 g
           - 'list "Bread flour: what it is made of"':
-            - listitem: White-bread flour 50 g
+            - listitem: Anita's all-purpose flour 50 g
             - listitem: Whole-wheat flour 50 g
       - paragraph:
         - strong: "Ready when:"
@@ -96,7 +96,7 @@
           - checkbox "Bread flour 100 g"
           - text: Bread flour 100 g
           - 'list "Bread flour: what it is made of"':
-            - listitem: White-bread flour 50 g
+            - listitem: Anita's all-purpose flour 50 g
             - listitem: Whole-wheat flour 50 g
       - paragraph:
         - strong: "Ready when:"
@@ -105,14 +105,14 @@
       - checkbox "Complete Mix dough and rest"
       - time: 9:00 PM
       - text: Mix dough and rest
-      - paragraph: Disperse the leaven used in the initial water, about 80°F / 27°C. Add white and whole-wheat flour; mix until no dry flour remains. Cover and rest; the book gives 25 to 40 minutes.
+      - paragraph: Disperse the leaven used in the initial water, about 80°F / 27°C. Add Anita's all-purpose and whole-wheat flour; mix until no dry flour remains. Cover and rest; the book gives 25 to 40 minutes.
       - list "Mix for the autolyse":
         - listitem:
           - checkbox "Leaven 100 g"
           - text: Leaven 100 g
         - listitem:
-          - checkbox "White-bread flour 450 g"
-          - text: White-bread flour 450 g
+          - checkbox "Anita's all-purpose flour 450 g"
+          - text: Anita's all-purpose flour 450 g
         - listitem:
           - checkbox "Whole-wheat flour 50 g"
           - text: Whole-wheat flour 50 g

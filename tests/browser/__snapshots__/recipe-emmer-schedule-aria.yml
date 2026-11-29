@@ -24,7 +24,7 @@
           - checkbox "Bread flour 200 g"
           - text: Bread flour 200 g
           - 'list "Bread flour: what it is made of"':
-            - listitem: White-bread flour 100 g
+            - listitem: Anita's all-purpose flour 100 g
             - listitem: Whole-wheat flour 100 g
       - paragraph:
         - strong: "Ready when:"
@@ -96,7 +96,7 @@
           - checkbox "Bread flour 200 g"
           - text: Bread flour 200 g
           - 'list "Bread flour: what it is made of"':
-            - listitem: White-bread flour 100 g
+            - listitem: Anita's all-purpose flour 100 g
             - listitem: Whole-wheat flour 100 g
       - paragraph:
         - strong: "Ready when:"
@@ -105,20 +105,20 @@
       - checkbox "Complete Mix dough and rest"
       - time: 9:00 PM
       - text: Mix dough and rest
-      - paragraph: Disperse the leaven used in the initial water, about 80°F / 27°C. Add the flours and the wheat germ; mix until no dry flour remains. Cover and rest; the book gives 25 to 40 minutes.
+      - paragraph: For a flour closer to the book's high-extraction wheat flour, sift the whole-wheat flour first, if you like, and weigh it after sifting; the coarse bran it leaves can coat the loaves. Disperse the leaven used in the initial water, about 80°F / 27°C. Add the flours and the wheat germ; mix until no dry flour remains. Cover and rest; the book gives 25 to 40 minutes.
       - list "Mix for the autolyse":
         - listitem:
           - checkbox "Leaven 150 g"
           - text: Leaven 150 g
         - listitem:
-          - checkbox "White-bread flour 400 g"
-          - text: White-bread flour 400 g
+          - checkbox "Anita's all-purpose flour 550 g"
+          - text: Anita's all-purpose flour 550 g
         - listitem:
           - checkbox "Emmer or einkorn flour 300 g"
           - text: Emmer or einkorn flour 300 g
         - listitem:
-          - checkbox "High-extraction wheat flour 300 g"
-          - text: High-extraction wheat flour 300 g
+          - checkbox "Whole-wheat flour 150 g"
+          - text: Whole-wheat flour 150 g
         - listitem:
           - checkbox "Wheat germ 70 g"
           - text: Wheat germ 70 g

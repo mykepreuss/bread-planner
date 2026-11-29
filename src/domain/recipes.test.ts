@@ -370,7 +370,7 @@ test('leaven steps list the scaled build and what is kept, for every recipe', ()
     ['Bread flour', 200],
   ]);
   assert.deepEqual(parts(plan('tartine')), [
-    { name: 'White-bread flour', grams: 100 },
+    { name: "Anita's all-purpose flour", grams: 100 },
     { name: 'Whole-wheat flour', grams: 100 },
   ]);
   // A build with one flour lists it by name, without parts.
@@ -388,7 +388,7 @@ test('leaven steps list the scaled build and what is kept, for every recipe', ()
   // Each Tartine recipe's first mix ticks off what goes in then: the leaven too, unless the recipe has its own autolyse.
   assert.deepEqual(ticks(plan('tartine'), 'autolyse'), [
     ['Leaven', 200],
-    ['White-bread flour', 900],
+    ["Anita's all-purpose flour", 900],
     ['Whole-wheat flour', 100],
     ['Water', 700],
   ]);

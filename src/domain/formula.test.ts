@@ -60,7 +60,7 @@ test('every Preuss House setting changes the computed weights', () => {
 
 test('a recipe with no flour has no weights, so no hydration', () => {
   assert.equal(
-    weigh('tartine', (s) => (s.flours = { white: 0, wheat: 0 })),
+    weigh('tartine', (s) => (s.flours = { anita: 0, wheat: 0 })),
     null,
   );
   assert.equal(
@@ -82,11 +82,12 @@ test('uses spreadsheet rounding, including negative half values', () => {
 
 test('Original Tartine matches the book: its dough quantities, leaven build and hydration', () => {
   const r = weigh('tartine')!;
-  assert.equal(grams(r, 'white'), 900);
+  // The book's white flour is Anita's all-purpose since decision 42.
+  assert.equal(grams(r, 'anita'), 900);
   assert.equal(grams(r, 'wheat'), 100);
   stage(r.initial, [
     ['Leaven used', 200],
-    ['White-bread flour', 900],
+    ["Anita's all-purpose flour", 900],
     ['Whole-wheat flour', 100],
     ['Water', 700],
   ]);
@@ -108,7 +109,7 @@ test('Original Tartine matches the book: its dough quantities, leaven build and 
 test('Tartine scales its yield exactly, without rounding, and keeps the reserved leaven out of the dough', () => {
   const r = weigh('tartine', (s) => (s.count = 3))!;
   near(r.total, 2955);
-  near(grams(r, 'white'), 1350);
+  near(grams(r, 'anita'), 1350);
   near(grams(r, 'wheat'), 150);
   near(r.used, 300);
   near(r.made, 622.5);

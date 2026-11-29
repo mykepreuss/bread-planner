@@ -7,7 +7,7 @@ import { dateString } from './text.ts';
 
 /**
  * Tartine Whole Wheat, from Tartine Bread, page 114: the Basic Country Bread made with 700 g whole wheat and 300 g
- * all-purpose flour and 800 g water at about 75°F. The book rests it 40 to 60 minutes with the leaven in; since
+ * all-purpose flour (Anita's since decision 42) and 800 g water at about 75°F. The book rests it 40 to 60 minutes with the leaven in; since
  * decision 19 the flour and water autolyse for 2 hours on their own as the leaven finishes, the leaven goes in with the
  * salt, and the loaves proof 18½ hours in the fridge. Plans start the leaven at 9:00 AM on October 21, 2026; every time
  * is built and read in the local zone, so these tests hold in any time zone. Tartine Country Bread (Original Tartine)
@@ -16,7 +16,7 @@ import { dateString } from './text.ts';
  */
 
 const NOTE =
-  'Mix the whole-wheat and all-purpose flour with the initial water, about 75°F / 24°C, by hand until no dry flour is left. Cover and rest while the leaven finishes, so the bran softens before the leaven goes in.';
+  "Mix the whole-wheat flour and Anita's all-purpose flour with the initial water, about 75°F / 24°C, by hand until no dry flour is left. Cover and rest while the leaven finishes, so the bran softens before the leaven goes in.";
 const MIX =
   'Work in the leaven, salt and reserved water. Keep mixing if the dough separates; it should come together again.';
 const FRIDGE = 'Cover the baskets and refrigerate for about 18½ hours.';
@@ -147,8 +147,9 @@ const REPEAT = 'Repeat the four-sided stretch and fold, with wet hands.';
 const TARTINE_NOTES: Record<string, string> = {
   leaven:
     'Stir the starter into the water, then add the flours. Cover at room temperature. You use 200 g in the dough and keep 215 g.',
+  // Its white flour is named Anita's all-purpose since decision 42.
   autolyse:
-    'Disperse the leaven used in the initial water, about 80°F / 27°C. Add white and whole-wheat flour; mix until no dry flour remains. Cover and rest; the book gives 25 to 40 minutes.',
+    "Disperse the leaven used in the initial water, about 80°F / 27°C. Add Anita's all-purpose and whole-wheat flour; mix until no dry flour remains. Cover and rest; the book gives 25 to 40 minutes.",
   mix: 'Work in the salt and reserved water. Keep mixing if the dough separates; it should come together again.',
   rest: 'Cover and keep at 75°F to 80°F / 24°C to 27°C.',
   turn1: 'Wet your hand. Stretch one quadrant over the dough; rotate and repeat to fold all four sides.',
@@ -223,11 +224,11 @@ test('Tartine Whole Wheat is on the menu after Olive and Sesame, made the Tartin
     ],
   );
   const r = recipe('whole-wheat');
-  assert.deepEqual(r.flours, ['wheat', 'ap'], 'whole wheat, then all-purpose');
+  assert.deepEqual(r.flours, ['wheat', 'anita'], "whole wheat, then all-purpose: Anita's since decision 42");
   assert.deepEqual(r.late, []);
-  assert.equal(r.buildFlour, 'white');
+  assert.equal(r.buildFlour, 'anita');
   assert.equal(r.addIns, undefined);
-  assert.equal(FLOUR_NAMES.ap, 'All-purpose flour');
+  assert.equal(FLOUR_NAMES.anita, "Anita's all-purpose flour");
   assert.equal(FLOUR_NAMES.wheat, 'Whole-wheat flour');
   assert.deepEqual(r.defaults, {
     count: 2,
@@ -237,7 +238,7 @@ test('Tartine Whole Wheat is on the menu after Olive and Sesame, made the Tartin
     salt: 2,
     // 50 g of the 800 g water is held back for the salt, as for the Basic Country Bread.
     held: 5,
-    flours: { wheat: 70, ap: 30 },
+    flours: { wheat: 70, anita: 30 },
     build: { starter: 15, flour: 100, wheat: 100, water: 200 },
     autolyse: 120,
   });
@@ -267,7 +268,7 @@ test('the formula is the book’s table: 700 g whole wheat, 300 g all-purpose, 8
     r.flours.map((f) => [f.key, f.name]),
     [
       ['wheat', 'Whole-wheat flour'],
-      ['ap', 'All-purpose flour'],
+      ['anita', "Anita's all-purpose flour"],
     ],
   );
   approx(r.flours[0].grams, 700);
@@ -278,7 +279,7 @@ test('the formula is the book’s table: 700 g whole wheat, 300 g all-purpose, 8
   // The leaven goes in with the salt, after the autolyse (decision 19).
   stage(r.initial, [
     ['Whole-wheat flour', 700],
-    ['All-purpose flour', 300],
+    ["Anita's all-purpose flour", 300],
     ['Water', 750],
   ]);
   stage(r.final, [
@@ -479,6 +480,6 @@ test('the autolyse note gives the cooler water and both flours, keeps the leaven
   assert.equal(step.minutes, 120);
   assert.equal(step.note, NOTE);
   assert.match(step.note, /75°F \/ 24°C/);
-  assert.match(step.note, /whole-wheat and all-purpose flour/);
+  assert.match(step.note, /whole-wheat flour and Anita's all-purpose flour/);
   assert.doesNotMatch(step.note, /80°F|27°C|white|leaven used|disperse|40 to 60/i);
 });
