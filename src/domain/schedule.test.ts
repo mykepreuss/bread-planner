@@ -48,12 +48,12 @@ test('with both loaves in the oven together, every step keeps its original time 
     turn4: '2026-10-21 16:15',
     turn5: '2026-10-21 16:45',
     turn6: '2026-10-21 17:15',
-    turn7: '2026-10-21 17:45',
-    shape: '2026-10-21 18:15',
-    bench1: '2026-10-21 18:25',
-    fold: '2026-10-21 18:55',
-    basket: '2026-10-21 19:00',
-    fridge: '2026-10-21 19:20',
+    // Six turns and a 13-hour fridge since decision 40: preshape is 30 minutes sooner, and the oven isn't.
+    shape: '2026-10-21 17:45',
+    bench1: '2026-10-21 17:55',
+    fold: '2026-10-21 18:25',
+    basket: '2026-10-21 18:30',
+    fridge: '2026-10-21 18:50',
     preheat: '2026-10-22 07:50',
     covered: '2026-10-22 08:50',
     uncovered: '2026-10-22 09:10',
@@ -69,7 +69,7 @@ test('shaped loaves go straight into baskets and the fridge follows the 20-minut
     assert.ok(!ids.includes('bench2'), id);
     assert.equal(ids[ids.indexOf('fold') + 1], 'basket', id);
     assert.equal(find(s, 'basket').minutes, 20, id);
-    assert.equal(local(find(s, 'fridge').at), '2026-10-21 19:20', id);
+    assert.equal(local(find(s, 'fridge').at), '2026-10-21 18:50', id);
   }
 });
 
@@ -89,10 +89,10 @@ test('elapsed durations survive daylight-saving changes', () => {
   // In America/Vancouver the clocks go back at 2:00 AM on November 1, 2026, between the feed and the leaven.
   const s = schedule(plan('house', { date: '2026-11-01' }));
   assert.equal((+find(s, 'leaven').at - +find(s, 'feed').at) / 60000, 660);
-  // A cold proof that starts the evening before that change still lasts 13 h 25 min, to 5 minutes before the bake.
+  // A cold proof that starts the evening before that change still lasts 13 h 55 min, to 5 minutes before the bake.
   const w = coldProofWindow(schedule(plan('house', { date: '2026-10-31' })))!;
-  assert.equal(w.minutes, 805);
-  assert.equal((+w.end - +w.start) / 60000, 805);
+  assert.equal(w.minutes, 835);
+  assert.equal((+w.end - +w.start) / 60000, 835);
   // On every day of 2026, each step is as far from the leaven start as on a day with no clock change. In a zone with
   // daylight saving, some of these plans cross a change, so this checks both changes; in a zone without, none can.
   const gaps = (steps: Step[]) => steps.map((x) => [x.id, (+x.at - +find(steps, 'leaven').at) / 60000]);
@@ -226,11 +226,11 @@ test('House autolyse is the leaven’s last 90 minutes, and the cold proof runs 
   assert.equal(at('autolyse'), '2026-10-21 12:30');
   assert.equal(find(s, 'autolyse').minutes, 90);
   assert.equal(at('mix'), '2026-10-21 14:00');
-  assert.equal(local(w.start), '2026-10-21 19:20');
-  // The loaves stay cold through the hour's preheat from 7:50 and come out at 8:45, 5 minutes before the bake
-  // (decision 38; they came out at 7:50 until then).
+  // Into the fridge at 6:50 PM after six turns (decision 40; 7:20 PM after seven until then). The loaves stay cold
+  // through the hour's preheat from 7:50 and come out at 8:45, 5 minutes before the bake (decision 38).
+  assert.equal(local(w.start), '2026-10-21 18:50');
   assert.equal(local(w.end), '2026-10-22 08:45');
-  assert.equal(w.minutes, 805);
+  assert.equal(w.minutes, 835);
   assert.equal(w.overnight, true);
   assert.equal(at('preheat'), '2026-10-22 07:50');
   assert.equal(at('warmup'), '2026-10-22 08:45');
@@ -306,7 +306,7 @@ test('House proof counts elapsed minutes across midnight, and a daytime proof is
     w = coldProofWindow(s)!;
   assert.equal(w.overnight, false);
   assert.equal(find(s, 'fridge').title, 'Cold proof (daytime)');
-  assert.equal((+w.end - +w.start) / 60000, 805);
+  assert.equal((+w.end - +w.start) / 60000, 835);
 });
 
 test('Preuss loaves preheat at 525°F, bake 20 minutes covered at 460°F and 30 uncovered, Olive and Sesame alike (decision 39)', () => {
