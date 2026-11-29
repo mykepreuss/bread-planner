@@ -1667,3 +1667,22 @@ Evidence (this session, on `64f6cef`): `npm test` passed 216 of 216; `npm run bu
 Release: pull request 60 merged as `1d87bad` on Michael's "Merge and deploy", after the Vercel preview passed on `64f6cef`. The production deployment (Vercel inspector `BQCSCAgJZqpHBFSQAGdq3btyTDPz`) completed, and `node scripts/verify-deployment.mjs https://bread.assemblydigital.com` passed 9 checks with 7 assets and the negative fixture rejected (bundle `App.B_rnQeWq.js`). On the live site, in a fresh headless browser with a set clock (feed checked on time, leaven shown at 8:15): taps at 8:12, 8:17 and 8:18 recorded 8:15 with Mix at 13:15 and no "behind" message; 8:19 and 8:20 recorded their minute and moved Mix to 13:19 and 13:20 with the message; no console errors.
 
 Not verified: a real phone, or a real bake.
+
+## Optional add-ins removed and Preuss loaves out just before baking, November 29, 2026: released and verified live
+
+Why: Michael asked to remove the Oat Porridge loaf's optional additions and the Olive loaf's optional nuts, and said he takes the Preuss loaf out of the fridge about 5 minutes before it goes into the oven, not an hour ahead. Branch `oat-porridge-no-almonds`, from `main` at `f398f3e`.
+
+Change (decisions 36, 37 and 38 in docs/BEHAVIOUR.md):
+- `src/domain/recipes.ts`: Tartine Oat Porridge loses its 200 g almonds and 50 g almond oil (add-ins, the porridge step's Almonds tick and toasting sentence, notes, description); two default loaves are 2,495 g of dough. Olive Bread loses its 2 cups of walnuts or hazelnuts and "Toasted nuts are optional."; its dough weight is unchanged. No recipe has an optional add-in now; `addins.ts` still supports one.
+- `src/domain/methods.ts`, `src/domain/schedule.ts`: House method `takeOut: 5`. The take-out step is 5 minutes before the first bake, and each later batch's 5 minutes before its own ("Take batch 2 out of fridge (loaves 3 to 4)"). The preheat and every bake and finish time are unchanged; the fridge step lasts 805 minutes, so the cold proof shows 13 h 25 min. Tartine is unchanged. Side effects: some take-outs move out of quiet hours, and a cold proof starting from about 10:35 to 11:35 AM now ends after midnight and is named "Overnight cold proof".
+- A saved tick for a removed add-in is kept but hidden, counts as a bake begun, and clears with the checklist or a new bake.
+
+Record: the Oat Porridge, Olive and House-method plans, formulas and saved-data cases; the case "a late fridge moves the oven" now ends "Up next is the preheat"; the browser record's screens for those recipes, the batches and the method guide, and two flows (Olive's add-ins, and preheat with the loaves still in the fridge).
+
+Independent check (the verifier, one pass per change): Oat Porridge and Olive met every criterion. The take-out change was right over 29,304 Preuss and 48,840 Tartine inputs (Tartine identical), but failed on tests and docs; fixed in `bf6d2f7` without a re-check, under relaxed verification. The "steps that start together" tests now use batch 1 out, the reheat and batch 2's bake with no reheat time; a break of the furthest-checked rule fails two of them. Leftover "warm-up" wording was fixed for Preuss, and the overnight naming was documented. Left: the cold proof card follows a late fridge check but not a late preheat check, as before.
+
+Evidence (this session, on `bf6d2f7`): `npm test` passed 217 of 217; `npm run build` 0 errors, 0 warnings; `npm run test:browser` 66 of 66.
+
+Release: pull request 61 merged as `c7f5f21` on Michael's "Merge and deploy", after the Vercel preview passed on `bf6d2f7`. The production deployment (Vercel inspector `HZBBJUFEL3qAqD4eGN3kdrC3iyoL`) completed, and `node scripts/verify-deployment.mjs https://bread.assemblydigital.com` passed (bundle `App.Tm86VF9-.js`). On the live site, in a fresh headless browser with the clock at noon on November 29: Preuss Country Bread's preheat at 7:05 AM, take-out at 8:00 with the new note, bake at 8:05, and the cold proof card "Cold proof, 13h 25m" from 6:35 PM to 8:00 AM. Olive's take-out at 8:00 and bake at 8:05, with no nuts on either tab. Oat Porridge showed no almonds, 2,495 g and 1,247.5 g per loaf. Tartine Country Bread still warms the loaves at 7:10 for an 8:10 bake. No console errors.
+
+Not verified: a real phone, or Michael's own saved data.
