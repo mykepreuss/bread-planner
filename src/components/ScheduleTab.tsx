@@ -149,6 +149,7 @@ export function ScheduleTab({ onViewIngredients }: { onViewIngredients: () => vo
             weight={v.weight}
             total={v.total}
             hydration={v.hydration}
+            count={v.count}
             mixCapacity={state.mixCapacity}
             bowls={v.bowls}
             leavenFirst={book && !v.recipe.autolyse}

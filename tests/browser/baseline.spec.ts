@@ -393,6 +393,29 @@ test.describe('flows', () => {
     }
   });
 
+  test('Side by side on a phone, the batch boxes line up, with the mix note under its own box', async ({ page }) => {
+    // At 381 to 640 px the batch fields sit two to a row; the note under "One mix makes up to" (decision 41) pushed
+    // "Number of loaves" out of line until each field's label, box and note shared rows with its neighbour's.
+    await page.setViewportSize({ width: 393, height: 852 });
+    await open(page, 'fresh');
+    for (const [count, mix] of [
+      ['2', '2'],
+      ['99', '7'],
+    ]) {
+      await page.getByLabel('Number of loaves').fill(count);
+      await page.getByLabel('One mix makes up to').fill(mix);
+      const [loaves, oneMix, note] = await Promise.all(
+        ['#field-count', '#field-mix-capacity', '#field-mix-capacity-note'].map(
+          async (selector) => (await page.locator(selector).boundingBox())!,
+        ),
+      );
+      expect(oneMix.x, 'side by side').toBeGreaterThan(loaves.x + loaves.width);
+      expect(Math.abs(loaves.y - oneMix.y), `${count} at ${mix}: the boxes line up`).toBeLessThanOrEqual(1);
+      expect(note.y, 'the note is under its box').toBeGreaterThanOrEqual(oneMix.y + oneMix.height);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(393);
+  });
+
   test('Olive lists its add-ins scaled to the loaves, and the list fits a phone', async ({ page }) => {
     await page.setViewportSize(widths.phone);
     await open(page, 'recipe-olive');
@@ -468,13 +491,16 @@ test.describe('flows', () => {
     expect(await saved(), 'Clear checklist clears the ticks').toEqual([]);
   });
 
-  test('Doubling the loaves mixes in two bowls, each with its own weights and tick-offs; Loaves per mix is saved', async ({
+  test('Doubling the loaves mixes in two bowls, each with its own weights and tick-offs; the loaves one mix makes is saved', async ({
     page,
   }) => {
     await open(page, 'leaven-done-late');
     await upNext(page).getByRole('button', { name: 'Done' }).click();
     await page.getByLabel('Number of loaves').fill('4');
-    await expect(page.getByText('2 bowls', { exact: true })).toBeVisible();
+    // The bowl field says what it means for this batch (decision 41).
+    await expect(
+      page.getByText('4 loaves means 2 mixes of 2 loaves each, in separate bowls. Applies to every recipe.'),
+    ).toBeVisible();
     const bowl = (n: number) => upNext(page).getByRole('list', { name: `Add to bowl ${n}` });
     for (const n of [1, 2])
       for (const name of ['Rye flour 100 g', 'Leaven 200 g', 'Salt 20 g', 'Water 100 g'])
@@ -489,13 +515,13 @@ test.describe('flows', () => {
     expect(await aria(page)).toMatchSnapshot('flow-two-bowls.aria.yml');
     await expectSameAfterReload(page);
     // A bowl that holds all four loaves mixes once, with the whole batch's weights.
-    await page.getByLabel('Loaves per mix').fill('4');
-    await expect(page.getByText('1 bowl', { exact: true })).toBeVisible();
+    await page.getByLabel('One mix makes up to').fill('4');
+    await expect(page.getByText('All 4 loaves in one mix. Applies to every recipe.')).toBeVisible();
     // Back to 2 per mix: the Ingredients tab lists one bowl's weights, not the whole batch's.
     await page.getByRole('tab', { name: 'Ingredients' }).click();
     await expect(page.getByText('Weights for each of 2 bowls.', { exact: false })).toHaveCount(0);
     await page.getByRole('tab', { name: 'Schedule' }).click();
-    await page.getByLabel('Loaves per mix').fill('2');
+    await page.getByLabel('One mix makes up to').fill('2');
     await page.getByRole('tab', { name: 'Ingredients' }).click();
     const autolyse = page.locator('.weights').first(),
       finalMix = page.locator('.weights').nth(1);
@@ -504,13 +530,13 @@ test.describe('flows', () => {
     await expect(autolyse).toContainText('Water680 g');
     await expect(finalMix).toContainText('Salt20 g');
     await page.getByRole('tab', { name: 'Schedule' }).click();
-    await page.getByLabel('Loaves per mix').fill('4');
+    await page.getByLabel('One mix makes up to').fill('4');
     await expect(
       upNext(page).getByRole('list', { name: 'Add to the dough' }).getByRole('checkbox', { name: 'Salt 40 g' }),
     ).toBeVisible();
     await page.reload();
     await ready(page);
-    await expect(page.getByLabel('Loaves per mix')).toHaveValue('4');
+    await expect(page.getByLabel('One mix makes up to')).toHaveValue('4');
     await page.getByRole('tab', { name: 'Ingredients' }).click();
     await expect(page.getByText('Weights for each of')).toHaveCount(0);
   });

@@ -51,9 +51,11 @@
     - strong: 5:20 AM
     - text: Monday, Nov 23 Your batch Number of loaves
     - spinbutton "Number of loaves": "1"
-    - text: loaves Loaves per mix
-    - spinbutton "Loaves per mix": "2"
-    - text: loaves Autolyse
+    - text: loaves One mix makes up to
+    - spinbutton "One mix makes up to": "2"
+    - text: loaves
+    - paragraph: The loaf in one mix. Applies to every recipe.
+    - text: Autolyse
     - spinbutton "Autolyse": "30"
     - text: min
     - paragraph: The leaven is already in, so every later step moves with the autolyse.
@@ -63,8 +65,6 @@
     - text: total dough
     - strong: 77%
     - text: total hydration
-    - strong: 1 bowl
-    - text: to mix in
     - button "View ingredients"
     - text: Oven and proof Loaves baked at once
     - combobox "Loaves baked at once": 1 loaf

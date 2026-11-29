@@ -82,7 +82,7 @@ export const setOvenCapacity = (state: PlannerState, capacity: number): PlannerS
   ...state,
   ovenCapacity: capacity,
 });
-/** Loaves per mix: the most loaves of dough one bowl holds. The field accepts only whole numbers of 1 or more. */
+/** "One mix makes up to": the most loaves of dough one mix, in one bowl, makes. The field accepts only whole numbers of 1 or more. */
 export const setMixCapacity = (state: PlannerState, loaves: number): PlannerState => ({
   ...state,
   mixCapacity: loaves,

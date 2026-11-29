@@ -27,6 +27,7 @@ function Amount({
   min = 0,
   step = 0.1,
   max,
+  describedBy,
 }: {
   value: number;
   onChange: (n: number) => void;
@@ -35,6 +36,7 @@ function Amount({
   min?: number;
   step?: number;
   max?: number;
+  describedBy?: string;
 }) {
   const [draft, setDraft] = useState(String(round(value, 3)));
   const [focused, setFocused] = useState(false);
@@ -54,6 +56,7 @@ function Amount({
         id={id}
         aria-label={label}
         aria-invalid={invalid}
+        aria-describedby={describedBy}
         title={invalid ? `Enter ${step === 1 ? 'a whole number' : 'a number'} of at least ${min}` : undefined}
         type="number"
         inputMode="decimal"
@@ -89,7 +92,7 @@ function Amount({
 }
 /**
  * A number field, with a slider for the percentages. It shows `value`, calls `onChange` with each valid entry, and
- * accepts nothing below `min` (the spec's minimum unless given).
+ * accepts nothing below `min` (the spec's minimum unless given). A `note` shows under it and describes the input.
  */
 export function NumberField({
   spec,
@@ -98,6 +101,7 @@ export function NumberField({
   min = spec.min ?? 0,
   compact = false,
   context,
+  note,
 }: {
   spec: FieldSpec;
   value: number;
@@ -105,6 +109,7 @@ export function NumberField({
   min?: number;
   compact?: boolean;
   context?: string;
+  note?: string;
 }) {
   const range = compact ? undefined : sliderRanges[spec.cell];
   const rangeMin = range ? Math.max(min, Math.min(range.min, Math.floor(value / 10) * 10)) : 0,
@@ -121,9 +126,15 @@ export function NumberField({
           max={spec.max}
           step={spec.step ?? 0.001}
           onChange={onChange}
+          describedBy={note ? `field-${spec.cell}-note` : undefined}
         />
         <span className="unit">{spec.unit}</span>
       </div>
+      {note && (
+        <p className="field-hint" id={`field-${spec.cell}-note`}>
+          {note}
+        </p>
+      )}
       {range && (
         <div className="range-control">
           <Slider
