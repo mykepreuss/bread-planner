@@ -53,13 +53,13 @@ test('quiet hours ignore passive overnight intervals, but flag their required ha
   assert.deepEqual(
     quietHourActions([
       at(tartine, 'leaven', 720, '21:00'),
-      at(house, 'fridge', 835, '19:15'),
+      at(house, 'fridge', 805, '19:15'),
       at(house, 'rest', 30, '23:00'),
     ]),
     [],
   );
   assert.deepEqual(
-    quietHourActions([at(house, 'fridge', 835, '23:00'), at(house, 'bench1', 30, '01:00')]).map((x) => x.step.id),
+    quietHourActions([at(house, 'fridge', 805, '23:00'), at(house, 'bench1', 30, '01:00')]).map((x) => x.step.id),
     ['fridge', 'bench1'],
   );
 });

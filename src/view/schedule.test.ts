@@ -99,10 +99,9 @@ test('an extra turn for cool dough, due at the planned preshape time, is skipped
   s = act.setChecked(s, 'shape', true, NOW + 270 * 60000);
   const v = scheduleView(s, NOW + 270 * 60000, String),
     planned = schedule(planOf(s));
-  // Six planned turns (decision 40), so the first extra one, Turn 7, falls due at the planned preshape.
-  const turn7 = v.steps.find((step) => step.id === 'turn7');
-  assert.ok(turn7, 'bulk ran long enough to keep a seventh turn');
-  assert.equal(turn7.planned.getTime(), planned.find((step) => step.id === 'shape')!.at.getTime());
+  const turn8 = v.steps.find((step) => step.id === 'turn8');
+  assert.ok(turn8, 'bulk ran long enough to keep an eighth turn');
+  assert.equal(turn8.planned.getTime(), planned.find((step) => step.id === 'shape')!.at.getTime());
   assert.deepEqual(v.skipped, ['turn1', 'turn2', 'turn3', 'turn4', 'turn5', 'turn6', 'turn7', 'turn8']);
   assert.equal(v.next?.id, 'bench1');
 });
@@ -123,7 +122,7 @@ test('checking a step that would skip more than three earlier steps, besides bul
   // The mis-tap: the last step on a fresh plan would pass over the whole bake.
   const last = skipsOnCheck(fresh, 'done', NOW);
   assert.equal(last.ask, true);
-  assert.equal(last.skips.length, 20);
+  assert.equal(last.skips.length, 21);
   assert.equal(ids(last)[0], 'feed');
   // Michael's example: the feed is skipped, without asking, once the leaven is checked; Turn 3 then skips nothing new.
   assert.deepEqual(
@@ -137,7 +136,7 @@ test('checking a step that would skip more than three earlier steps, besides bul
   let early = fresh;
   for (const id of ['feed', 'leaven', 'autolyse', 'mix', 'rest', 'turn1']) early = act.setChecked(early, id, true, NOW);
   const shape = skipsOnCheck(early, 'shape', NOW);
-  assert.deepEqual([ids(shape), shape.ask], [['turn2', 'turn3', 'turn4', 'turn5', 'turn6'], false]);
+  assert.deepEqual([ids(shape), shape.ask], [['turn2', 'turn3', 'turn4', 'turn5', 'turn6', 'turn7'], false]);
   // Three steps besides bulk don't ask; four do. Steps already skipped don't count again.
   assert.deepEqual(
     [ids(skipsOnCheck(fresh, 'mix', NOW)), skipsOnCheck(fresh, 'mix', NOW).ask],
@@ -160,9 +159,9 @@ test('checking a step that would skip more than three earlier steps, besides bul
 test('before the start of bulk is due, the start of bulk and the turns count towards asking', () => {
   const fresh = chosenPlan(),
     ids = (r: { skips: { id: string }[] }) => r.skips.map((s) => s.id);
-  // The evening before: a tap on preshape would skip eleven steps, six of them turns, and asks.
+  // The evening before: a tap on preshape would skip twelve steps, seven of them turns, and asks.
   const shape = skipsOnCheck(fresh, 'shape', NOW);
-  assert.deepEqual([shape.skips.length, shape.ask], [11, true]);
+  assert.deepEqual([shape.skips.length, shape.ask], [12, true]);
   // The feed checked: Turn 1 would skip the leaven, the autolyse, the mix and the start of bulk.
   const fed = act.setChecked(fresh, 'feed', true, NOW);
   const early = skipsOnCheck(fed, 'turn1', NOW);

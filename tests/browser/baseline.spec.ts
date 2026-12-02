@@ -192,7 +192,7 @@ test.describe('flows', () => {
   test('The dough temperature after mixing re-times bulk, and °C shows the same reading', async ({ page }) => {
     await open(page, 'mixed');
     await upNext(page).getByLabel('Dough temperature after mixing').fill('84');
-    await expect(upNext(page)).toContainText('Bulk should take about 2h 39m');
+    await expect(upNext(page)).toContainText('Bulk should take about 3h 2m');
     expect(await aria(page)).toMatchSnapshot('flow-after-mixing-84F.aria.yml');
     await choose(page, 'Temperature unit', '°C', upNext(page));
     await expect(upNext(page).getByLabel('Dough temperature after mixing')).toHaveValue('28.9');
@@ -266,7 +266,7 @@ test.describe('flows', () => {
       'Turn 3',
     ])
       await page.getByRole('checkbox', { name: `Complete ${title}` }).click();
-    await expect(page.getByText('7 of 21 steps checked')).toBeVisible();
+    await expect(page.getByText('7 of 22 steps checked')).toBeVisible();
     await expect(upNext(page).getByRole('heading', { level: 2 })).toHaveText('Turn 4');
     const feed = page.locator('.timeline-step', { has: page.getByRole('checkbox', { name: 'Complete Feed starter' }) });
     await expect(feed.getByText('Skipped', { exact: true })).toBeVisible();
@@ -290,7 +290,7 @@ test.describe('flows', () => {
       'Complete Bake covered (both loaves)',
     ]);
     for (const name of names.slice(0, preheat + 1)) await page.getByRole('checkbox', { name, exact: true }).click();
-    await expect(page.getByText(`${preheat + 1} of 21 steps checked`)).toBeVisible();
+    await expect(page.getByText(`${preheat + 1} of 22 steps checked`)).toBeVisible();
     await expect(upNext(page).getByRole('heading', { level: 2 })).toHaveText('Take both loaves out of the fridge');
     await expect(page.getByText('Skipped', { exact: true })).toHaveCount(0);
     await expectSameAfterReload(page);
@@ -302,20 +302,20 @@ test.describe('flows', () => {
     const last = page.getByRole('checkbox', { name: 'Complete All loaves out of the oven' }),
       dialog = page.getByRole('alertdialog');
     await last.click();
-    await expect(dialog.getByRole('heading')).toHaveText('Skip 20 earlier steps?');
-    await expect(dialog).toContainText('Checking "All loaves out of the oven" marks 20 earlier steps as Skipped.');
+    await expect(dialog.getByRole('heading')).toHaveText('Skip 21 earlier steps?');
+    await expect(dialog).toContainText('Checking "All loaves out of the oven" marks 21 earlier steps as Skipped.');
     await dialog.getByRole('button', { name: "Don't check it" }).click();
     await expect(dialog).toHaveCount(0);
     await expect(last, 'focus goes back to the check box').toBeFocused();
-    await expect(page.getByText('0 of 21 steps checked')).toBeVisible();
+    await expect(page.getByText('0 of 22 steps checked')).toBeVisible();
     await expect(last).not.toBeChecked();
     await expect(upNext(page).getByRole('heading', { level: 2 })).toHaveText('Feed starter');
     await last.click();
     await dialog.getByRole('button', { name: 'Check and skip' }).click();
     await expect(dialog).toHaveCount(0);
     await expect(last).toBeFocused();
-    await expect(page.getByText('1 of 21 steps checked')).toBeVisible();
-    await expect(page.getByText('Skipped', { exact: true })).toHaveCount(20);
+    await expect(page.getByText('1 of 22 steps checked')).toBeVisible();
+    await expect(page.getByText('Skipped', { exact: true })).toHaveCount(21);
     await expect(page.getByText('All batches done. Enjoy your bread.')).toBeVisible();
     await expectSameAfterReload(page);
   });
@@ -595,7 +595,7 @@ test.describe('flows', () => {
     await open(page, 'complete');
     await page.getByRole('button', { name: 'Plan the next bake' }).click();
     await expect(page.locator('#plan-date')).toHaveValue('2026-11-22');
-    await expect(page.getByText('0 of 21 steps checked')).toBeVisible();
+    await expect(page.getByText('0 of 22 steps checked')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Plan the next bake' })).toHaveCount(0);
     expect(await aria(page)).toMatchSnapshot('flow-plan-next-bake.aria.yml');
     await expectSameAfterReload(page);
@@ -814,11 +814,11 @@ test.describe('flows', () => {
     // A start chosen for 9:00 AM tomorrow, so the times are the ones a new planner had before decision 25.
     await open(page, 'recipe-house');
     await page.getByRole('checkbox', { name: 'Complete Feed starter' }).click();
-    await expect(page.getByText('1 of 21 steps checked')).toBeVisible();
+    await expect(page.getByText('1 of 22 steps checked')).toBeVisible();
     await choose(page, 'Recipe', 'Tartine Country Bread');
     await expect(page.getByText(/^0 of \d+ steps checked$/)).toBeVisible();
     await choose(page, 'Recipe', 'Preuss Country Bread');
-    await expect(page.getByText('1 of 21 steps checked')).toBeVisible();
+    await expect(page.getByText('1 of 22 steps checked')).toBeVisible();
     expect(await aria(page)).toMatchSnapshot('flow-recipe-checklists.aria.yml');
     await expectSameAfterReload(page);
   });
@@ -1009,8 +1009,8 @@ test.describe('flows', () => {
     });
     await page.goto('/');
     await ready(page);
-    await expect(page.getByText('0 of 21 steps checked')).toBeVisible();
+    await expect(page.getByText('0 of 22 steps checked')).toBeVisible();
     await page.getByRole('checkbox', { name: 'Complete Feed starter' }).click();
-    await expect(page.getByText('1 of 21 steps checked')).toBeVisible();
+    await expect(page.getByText('1 of 22 steps checked')).toBeVisible();
   });
 });

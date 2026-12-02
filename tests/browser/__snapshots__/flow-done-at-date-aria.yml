@@ -56,13 +56,13 @@
     - paragraph:
       - strong: 1 batch
       - text: for 2 loaves.
-    - strong: Cold proof, 13h 55m
-    - paragraph: Friday, Nov 20 at 6:50 PM to Saturday, Nov 21 at 8:45 AM
+    - strong: Cold proof, 13h 25m
+    - paragraph: Friday, Nov 20 at 7:20 PM to Saturday, Nov 21 at 8:45 AM
     - text: Overnight cold ferment
     - paragraph: Readiness comes before the clock. Wait until the dough is ready, then check the step. Later steps move to match.
     - region "Bake schedule":
       - heading "Bake schedule" [level=2]
-      - text: 11h 40m total 2 of 21 steps checked
+      - text: 11h 40m total 2 of 22 steps checked
       - button "Clear checklist"
       - text: Day 1
       - heading "Friday, Nov 20" [level=3]
@@ -171,8 +171,13 @@
       - text: Turn 6
       - paragraph: Stretch and fold all four sides once, with wet hands.
       - text: Next step in 30 min
-      - checkbox "Complete Cut and preshape"
+      - checkbox "Complete Turn 7"
       - time: 5:45 PM
+      - text: Turn 7
+      - paragraph: Stretch and fold all four sides once, with wet hands.
+      - text: Next step in 30 min
+      - checkbox "Complete Cut and preshape"
+      - time: 6:15 PM
       - text: Cut and preshape
       - paragraph: Turn the dough out of its container onto your work surface. Cut it into equal pieces and shape each into a taut round.
       - paragraph:
@@ -180,25 +185,25 @@
         - text: Look for a billowy dough and 20% to 30% volume increase.
       - text: Next step in 10 min
       - checkbox "Complete Bench rest"
-      - time: 5:55 PM
+      - time: 6:25 PM
       - text: Bench rest
       - paragraph: Cover the rounds. Prepare towel-lined baskets dusted with rice flour.
       - text: Next step in 30 min
       - checkbox "Complete Final shape"
-      - time: 6:25 PM
+      - time: 6:55 PM
       - text: Final shape
       - paragraph: Fold the edges toward the center and roll into a taut round. Place it seam-side up in a prepared basket.
       - text: Next step in 5 min
       - checkbox "Complete Basket rest"
-      - time: 6:30 PM
+      - time: 7:00 PM
       - text: Basket rest
       - paragraph: Leave the baskets covered at room temperature.
       - text: Next step in 20 min
       - checkbox "Complete Overnight cold proof"
-      - time: 6:50 PM
+      - time: 7:20 PM
       - text: Overnight cold proof
       - paragraph: Cover the shaped loaves in their baskets and refrigerate overnight.
-      - text: Next step in 13h Day 2
+      - text: Next step in 12h 30m Day 2
       - heading "Saturday, Nov 21" [level=3]
       - checkbox "Complete Preheat oven and Dutch oven"
       - time: 7:50 AM
