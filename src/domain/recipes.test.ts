@@ -419,26 +419,26 @@ test('House-method turns 1 to 3 are vigorous double rounds and later turns a sin
         .filter((s) => /^turn\d+$/.test(s.id))
         .map((s) => [s.id, s.note]),
     );
-    // Six turns, one more than Tartine Country Bread's five (decision 40).
-    assert.equal(Object.keys(notes).length, 6, id);
+    assert.equal(Object.keys(notes).length, 7, id);
     for (const n of [1, 2, 3]) {
       assert.match(notes[`turn${n}`], /vigorously/i, `${id} turn ${n}`);
       assert.match(notes[`turn${n}`], /second time|twice/, `${id} turn ${n}`);
     }
-    for (const n of [4, 5, 6]) {
+    for (const n of [4, 5, 6, 7]) {
       assert.match(notes[`turn${n}`], /once/, `${id} turn ${n}`);
       assert.doesNotMatch(notes[`turn${n}`], /vigorous|twice/i, `${id} turn ${n}`);
     }
   }
   const turns = schedule(plan('tartine')).filter((s) => /^turn\d+$/.test(s.id));
-  assert.equal(turns.length, 5, 'Tartine Country Bread: one turn fewer than the Preuss loaf');
-  for (const id of ['olive', 'sesame'])
-    assert.equal(schedule(plan(id)).filter((s) => /^turn\d+$/.test(s.id)).length, 6, id);
   assert.equal(
     turns[0].note,
     'Wet your hand. Stretch one quadrant over the dough; rotate and repeat to fold all four sides.',
   );
   assert.ok(turns.slice(1).every((s) => s.note === 'Repeat the four-sided stretch and fold, with wet hands.'));
+  assert.equal(turns.length, 5, 'Tartine Country Bread keeps its five turns');
+  // Olive and Sesame are built on the Preuss loaf, so they have its seven turns too (decisions 16 and 44).
+  for (const id of ['olive', 'sesame'])
+    assert.equal(schedule(plan(id)).filter((s) => /^turn\d+$/.test(s.id)).length, 7, id);
 });
 
 test('step notes speak to the baker, and mention later batches only when there are some', () => {

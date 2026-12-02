@@ -209,11 +209,11 @@ function bakeDays(): [string, PlanInput][] {
       'late turns move nothing',
       { ...upTo(house(), 'turn3', { turn1: 5, turn2: 10, turn3: 18 }), now: '2026-11-22 16:10' },
     ],
-    ['the dough check opens 30 minutes before preshape', { ...upTo(house(), 'turn5'), now: '2026-11-22 17:20' }],
+    ['the dough check opens 30 minutes before preshape', { ...upTo(house(), 'turn6'), now: '2026-11-22 17:50' }],
     ['82°F after mixing, before bulk starts', { ...upTo(house(), 'mix'), doughTemp: 82, now: '2026-11-22 14:10' }],
-    ['71°F dough gains two turns, then rests', { ...upTo(house(), 'rest'), doughTemp: 71, now: '2026-11-22 15:00' }],
+    ['72°F dough gains two turns, then rests', { ...upTo(house(), 'rest'), doughTemp: 72, now: '2026-11-22 15:00' }],
     ['76°F dough gains one turn', { ...upTo(house(), 'rest'), doughTemp: 76, now: '2026-11-22 15:00' }],
-    ['55°F dough stops at eight turns', { ...upTo(house(), 'rest'), doughTemp: 55, now: '2026-11-22 15:00' }],
+    ['55°F dough stops at nine turns', { ...upTo(house(), 'rest'), doughTemp: 55, now: '2026-11-22 15:00' }],
     [
       '93°F dough waits for a turn already checked',
       house({
