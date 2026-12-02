@@ -1794,7 +1794,7 @@ On the live site, in a fresh headless browser at 393 px with touch and a stand-i
 
 Not verified: a real iPhone, including Low Power Mode.
 
-## Seven turns and a 4-hour bulk again (decision 44): verified live
+## Seven turns and a 4-hour bulk again, December 2, 2026: released and verified live
 
 Michael's last loaf had larger holes near the top, a slightly denser bottom and a harder burst than usual, which read as slightly underproofed. He asked for the turn and the half hour that decision 40 took out to go back, for every loaf on the Preuss method.
 
