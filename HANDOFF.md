@@ -1793,3 +1793,25 @@ On the live site, in a fresh headless browser at 393 px with touch and a stand-i
 - No console errors.
 
 Not verified: a real iPhone, including Low Power Mode.
+
+## Seven turns and a 4-hour bulk again (decision 44): verified live
+
+Michael's last loaf had larger holes near the top, a slightly denser bottom and a harder burst than usual, which read as slightly underproofed. He asked for the turn and the half hour that decision 40 took out to go back, for every loaf on the Preuss method.
+
+What changed (a revert of `826317a`, plus tests):
+- Preuss Country Bread, Olive and Sesame: seven turns, a 4-hour bulk at 78°F, and the fridge 12½ hours before the oven goes on, so the bake keeps its time. The cold proof shows as 13 h 25 min.
+- The dough-temperature estimate scales from 4 hours again; cool dough reaches nine turns at most.
+- Decisions 38 and 39 stand. Tartine recipes are unchanged.
+- A bake in progress on the six-turn plan shows its remaining steps 30 minutes earlier.
+
+Independent check (the verifier): passed all nine criteria on `5d2182f`, with no material findings. Its three small points (a test of Olive and Sesame's estimate, an advice assertion, a test title and doc note) were fixed in `47627b6`.
+
+Evidence (this session, on `47627b6`): `npm test` passed 227 of 227; `npm run build` 0 errors, 0 warnings; `npx playwright test` 69 of 69. All Preuss, Olive and Sesame plans in the recorded baseline equal those before decision 40.
+
+Release:
+- Pull request 66 merged as `a410252` on Michael's "Merge and deploy", after the Vercel preview passed.
+- The production deployment (Vercel inspector `dxAWcXzF7PiWXNCnoFy79dQkFd1Q`) completed.
+- `node scripts/verify-deployment.mjs https://bread.assemblydigital.com` passed.
+- On the live site: Preuss Country Bread shows Turn 1 to Turn 7, bulk 1:30 to preshape 5:30 PM, "Cold proof, 13h 25m" and 22 steps. No console errors.
+
+Not verified: that the reported loaf was mixed on the six-turn plan, and its dough temperature.
