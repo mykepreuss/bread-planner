@@ -179,6 +179,11 @@ test('the advice says how the plan moved, how many turns it now has, and what te
     advise(72),
     'Bulk should take about 5h 17m, ready around 19:32. That is 1h 17m after the original preshape, so preshape and every later step have moved later. Keep folding every 30 minutes for up to one more hour, then leave the dough covered until it is ready. The plan now has 9 turns instead of 7. Start checking the dough from 19:02. To preshape at 18:15 as first planned, keep the dough near 78°F.',
   );
+  // Slightly cool dough gains a turn without reaching the cap, so it folds until bulk ends.
+  assert.equal(
+    advise(76),
+    'Bulk should take about 4h 23m, ready around 18:38. That is 23 min after the original preshape, so preshape and every later step have moved later. Keep folding every 30 minutes until then. The plan now has 8 turns instead of 7. Start checking the dough from 18:08. To preshape at 18:15 as first planned, keep the dough near 78°F.',
+  );
   assert.equal(
     advise(79),
     'Bulk should take about 3h 49m, ready around 18:04. That is close to the plan. Start checking the dough from 17:34.',
@@ -266,6 +271,21 @@ test('very cool dough still gets at most two extra turns, but a checked turn pas
   assert.equal(turnSteps(followDough(planned, ['rest', ...turnIds], doneAt, 55).steps).length, 12);
   const over = turnSteps(followDough(planned, ['rest', 'shape'], { rest, shape: rest + minutes(600) }, 55).steps);
   assert.equal(over.length, 9, 'after a late preshape, skipped turns stop at the cap too');
+});
+
+test('Olive and Sesame follow the dough as the Preuss loaf does: 4 hours at 78°F, and nine turns at most', () => {
+  for (const id of ['house', 'olive', 'sesame']) {
+    const planned = plan(id),
+      { steps } = liveSchedule(planned, []),
+      atReference = bulkEstimate(steps, BULK_REFERENCE_F)!;
+    assert.deepEqual([atReference.planned, atReference.minutes], [240, 240], id);
+    assert.equal(bulkEstimate(steps, 82)!.minutes, 199, id);
+    const follow = (f: number) => followDough(planned, [], {}, f);
+    assert.deepEqual(follow(BULK_REFERENCE_F).turns, { planned: 7, now: 7, capped: false }, id);
+    assert.deepEqual(follow(76).turns, { planned: 7, now: 8, capped: false }, id);
+    assert.deepEqual(follow(55).turns, { planned: 7, now: 9, capped: true }, id);
+    assert.equal(follow(55).steps.filter((s) => /^turn\d+$/.test(s.id)).length, 9, id);
+  }
 });
 
 test('once preshape is done, the note says how long bulk took against the estimate', () => {

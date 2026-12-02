@@ -30,7 +30,7 @@ const local = (date: Date) =>
   `${dateString(date)} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 const timeOf = (s: Step[]) => (id: string) => local(find(s, id).at);
 
-test('with both loaves in the oven together, every step keeps its original time but the autolyse (decision 15)', () => {
+test('with both loaves in the oven together, the Preuss plan runs from a 10:00 PM feed, through seven turns, to loaves out at 9:40 AM', () => {
   const actual = Object.fromEntries(
     schedule(plan('house', { ovenCapacity: 2 }))
       .filter((s) => s.id !== 'warmup')
