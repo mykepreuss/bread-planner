@@ -24,7 +24,7 @@ export function scheduleView(state: PlannerState, now: number, when: (d: Date) =
   const { recipe, settings, bake } = selected(state);
   const calc = formula(recipe, settings);
   const planned = schedule(planOf(state));
-  const { steps, shift, estimate, turns, bulkMinutes, checkFrom } = followDough(
+  const { steps, shift, estimate, shown, turns, bulkMinutes, checkFrom } = followDough(
     planned,
     bake.done,
     bake.doneAt,
@@ -44,9 +44,9 @@ export function scheduleView(state: PlannerState, now: number, when: (d: Date) =
     `${round(fromF(f, state.tempUnit), state.tempUnit === 'C' ? 1 : 0)}°${state.tempUnit}`;
   const advice =
     bulkMinutes !== null
-      ? bulkDoneText(bulkMinutes, estimate)
-      : estimate
-        ? bulkAdvice(estimate, when, { turns, hold: holdTemperature(estimate, now), temp: tempText })
+      ? bulkDoneText(bulkMinutes, shown)
+      : estimate && shown
+        ? bulkAdvice(shown, when, { turns, hold: holdTemperature(estimate, now), temp: tempText })
         : undefined;
   const shape = steps.find((s) => s.kind === 'preshape');
   // From 30 minutes before bulk should end, a turn's card leads with checking the dough.

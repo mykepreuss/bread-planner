@@ -14,7 +14,7 @@
         - time: 3:20 PM
       - paragraph: "Vigorously again: stretch and fold all four sides twice, with wet hands."
       - paragraph: Running 5 min behind plan. Later steps have moved to match.
-      - paragraph: Bulk should take about 3h 19m, ready around 5:39 PM. That is 41 min before the original preshape, so preshape and every later step have moved earlier. The plan now has 6 turns instead of 7. Start checking the dough from 5:09 PM. To preshape at 6:20 PM as first planned, keep the dough near 76°F.
+      - paragraph: Bulk should take about 3h 30m, ready around 5:50 PM. That is 30 min before the original preshape, so preshape and every later step have moved earlier. The plan now has 6 turns instead of 7. Start checking the dough from 5:20 PM. To preshape at 6:20 PM as first planned, keep the dough near 76°F.
       - text: Dough temperature now
       - spinbutton "Dough temperature now"
       - combobox "Temperature unit": °F
@@ -148,7 +148,7 @@
       - text: Dough temperature after mixing
       - spinbutton "Dough temperature after mixing": "82"
       - combobox "Temperature unit": °F
-      - paragraph: Bulk should take about 3h 19m, ready around 5:39 PM. That is 41 min before the original preshape, so preshape and every later step have moved earlier. The plan now has 6 turns instead of 7. Start checking the dough from 5:09 PM. To preshape at 6:20 PM as first planned, keep the dough near 76°F.
+      - paragraph: Bulk should take about 3h 30m, ready around 5:50 PM. That is 30 min before the original preshape, so preshape and every later step have moved earlier. The plan now has 6 turns instead of 7. Start checking the dough from 5:20 PM. To preshape at 6:20 PM as first planned, keep the dough near 76°F.
       - text: Next step in 30 min
       - checkbox "Complete Turn 1" [checked]
       - time: 2:50 PM

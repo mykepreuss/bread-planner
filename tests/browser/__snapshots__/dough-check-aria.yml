@@ -17,7 +17,7 @@
         - text: "Ready when: Look for a billowy dough and 20% to 30% volume increase."
       - 'button "Ready: preshape now"'
       - paragraph: Stretch and fold all four sides once, with wet hands.
-      - paragraph: Bulk should take about 2h 57m, ready around 5:12 PM. That is 1h 3m before the original preshape, so preshape and every later step have moved earlier. The plan now has 5 turns instead of 7. Start checking the dough from 4:42 PM.
+      - paragraph: Bulk should take about 3h, ready around 5:15 PM. That is 1h before the original preshape, so preshape and every later step have moved earlier. The plan now has 5 turns instead of 7. Start checking the dough from 4:45 PM.
       - text: Dough temperature now
       - spinbutton "Dough temperature now"
       - combobox "Temperature unit": °C
@@ -156,7 +156,7 @@
       - text: Dough temperature after mixing
       - spinbutton "Dough temperature after mixing": "28.9"
       - combobox "Temperature unit": °C
-      - paragraph: Bulk should take about 2h 57m, ready around 5:12 PM. That is 1h 3m before the original preshape, so preshape and every later step have moved earlier. The plan now has 5 turns instead of 7. Start checking the dough from 4:42 PM.
+      - paragraph: Bulk should take about 3h, ready around 5:15 PM. That is 1h before the original preshape, so preshape and every later step have moved earlier. The plan now has 5 turns instead of 7. Start checking the dough from 4:45 PM.
       - list "Later dough temperatures":
         - listitem:
           - strong: 29.4°C

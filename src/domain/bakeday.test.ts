@@ -163,17 +163,17 @@ test('bulk time halves for every 15°F warmer and doubles for every 15°F cooler
   assert.equal(bulkEstimate(steps, Number.NaN), null);
 });
 
-test('the advice says how the plan moved, how many turns it now has, and what temperature would get back on plan', () => {
+test("the advice gives the timeline's own times: how the plan moved, how many turns it now has, and what temperature would get back on plan", () => {
   const planned = plan(),
     rest = at(planned, 'rest'),
     temp = (f: number) => `${Math.round(f)}°F`;
   const advise = (f: number) => {
     const r = followDough(planned, [], {}, f);
-    return bulkAdvice(r.estimate!, clockText, { turns: r.turns, hold: holdTemperature(r.estimate!, rest), temp });
+    return bulkAdvice(r.shown!, clockText, { turns: r.turns, hold: holdTemperature(r.estimate!, rest), temp });
   };
   assert.equal(
     advise(82),
-    'Bulk should take about 3h 19m, ready around 17:34. That is 41 min before the original preshape, so preshape and every later step have moved earlier. The plan now has 6 turns instead of 7. Start checking the dough from 17:04. To preshape at 18:15 as first planned, keep the dough near 78°F.',
+    'Bulk should take about 3h 30m, ready around 17:45. That is 30 min before the original preshape, so preshape and every later step have moved earlier. The plan now has 6 turns instead of 7. Start checking the dough from 17:15. To preshape at 18:15 as first planned, keep the dough near 78°F.',
   );
   assert.equal(
     advise(72),
@@ -182,11 +182,11 @@ test('the advice says how the plan moved, how many turns it now has, and what te
   // Slightly cool dough gains a turn without reaching the cap, so it folds until bulk ends.
   assert.equal(
     advise(76),
-    'Bulk should take about 4h 23m, ready around 18:38. That is 23 min after the original preshape, so preshape and every later step have moved later. Keep folding every 30 minutes until then. The plan now has 8 turns instead of 7. Start checking the dough from 18:08. To preshape at 18:15 as first planned, keep the dough near 78°F.',
+    'Bulk should take about 4h 30m, ready around 18:45. That is 30 min after the original preshape, so preshape and every later step have moved later. Keep folding every 30 minutes until then. The plan now has 8 turns instead of 7. Start checking the dough from 18:15. To preshape at 18:15 as first planned, keep the dough near 78°F.',
   );
   assert.equal(
     advise(79),
-    'Bulk should take about 3h 49m, ready around 18:04. That is close to the plan. Start checking the dough from 17:34.',
+    'Bulk should take about 4h, ready around 18:15. That is close to the plan. Start checking the dough from 17:45.',
   );
 });
 
@@ -287,7 +287,7 @@ test('the dough rests 30 minutes between its last turn and preshape, whatever it
       else {
         assert.equal(gap, 30, `${id} ${f}°F`);
         assert.ok(Math.abs(shape - +r.estimate!.readyAt) <= minutes(15), `${id} ${f}°F: within 15 min of the estimate`);
-        assert.ok(+r.checkFrom! <= +last.at, `${id} ${f}°F: the dough check opens by the last turn`);
+        assert.equal(+r.checkFrom!, +last.at, `${id} ${f}°F: the dough check opens at the last turn`);
       }
     }
   }
@@ -304,11 +304,39 @@ test('the dough rests 30 minutes between its last turn and preshape, whatever it
     const r = followDough(planned, ids, doneAt, f);
     assert.equal(at(r.steps, 'shape'), doneAt[`turn${last}`] + minutes(30), `${id} ${f}°F, Turn ${last} 10 min late`);
   }
+  // A last turn checked 35 minutes late moves preshape to 30 minutes after it, and adds no turn that was already due.
+  const warm = plan(),
+    begin = at(warm, 'rest'),
+    ticked = ['rest', 'turn1', 'turn2', 'turn3', 'turn4', 'turn5'],
+    tickedAt = Object.fromEntries(ticked.map((t, i) => [t, begin + minutes(30 * i + (i === 5 ? 35 : 0))]));
+  const late = followDough(warm, ticked, tickedAt, 84);
+  assert.deepEqual(
+    turnSteps(late.steps).map((s) => s.id),
+    ['turn1', 'turn2', 'turn3', 'turn4', 'turn5'],
+  );
+  assert.equal(at(late.steps, 'shape'), begin + minutes(215));
   // Very cool dough past the two extra turns rests until the estimate itself.
   const cold = followDough(plan(), [], {}, 72),
     rest = at(plan(), 'rest');
   assert.equal(at(cold.steps, 'shape'), rest + minutes(317));
   assert.equal(cold.turns!.capped, true);
+});
+
+test('the bulk note has the timeline’s times: its end of bulk is preshape, and its check time is the dough check', () => {
+  for (const id of ['house', 'tartine'])
+    for (let f = 50; f <= 100; f += 0.5) {
+      const planned = plan(id),
+        r = followDough(planned, [], {}, f),
+        shape = at(r.steps, 'shape');
+      assert.equal(+r.shown!.readyAt, shape, `${id} ${f}°F`);
+      assert.equal(r.shown!.minutes, (shape - at(planned, 'rest')) / minutes(1), `${id} ${f}°F`);
+      assert.equal(+r.shown!.checkFrom, +r.checkFrom!, `${id} ${f}°F`);
+      assert.equal(+r.checkFrom!, shape - minutes(30), `${id} ${f}°F`);
+    }
+  // The estimate itself is kept as measured: 84°F is 3h 2m, shown as the 3 hours the timeline has.
+  const r = followDough(plan(), [], {}, 84);
+  assert.deepEqual([r.estimate!.minutes, r.shown!.minutes], [182, 180]);
+  assert.match(bulkAdvice(r.shown!, clockText), /^Bulk should take about 3h, ready around 17:15\./);
 });
 
 test('Olive and Sesame follow the dough as the Preuss loaf does: 4 hours at 78°F, and nine turns at most', () => {

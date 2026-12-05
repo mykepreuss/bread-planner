@@ -16,7 +16,7 @@
       - text: Dough temperature after mixing
       - spinbutton "Dough temperature after mixing": "84"
       - combobox "Temperature unit": °F
-      - paragraph: Bulk should take about 3h 2m, ready around 5:17 PM. That is 58 min before the original preshape, so preshape and every later step have moved earlier. The plan now has 5 turns instead of 7. Start checking the dough from 4:47 PM. To preshape at 6:15 PM as first planned, keep the dough near 78°F.
+      - paragraph: Bulk should take about 3h, ready around 5:15 PM. That is 1h before the original preshape, so preshape and every later step have moved earlier. The plan now has 5 turns instead of 7. Start checking the dough from 4:45 PM. To preshape at 6:15 PM as first planned, keep the dough near 78°F.
       - button "Done"
       - paragraph: "Then: Turn 1 · 2:45 PM"
     - region "Quiet hours warning":
@@ -147,7 +147,7 @@
       - text: Dough temperature after mixing
       - spinbutton "Dough temperature after mixing": "84"
       - combobox "Temperature unit": °F
-      - paragraph: Bulk should take about 3h 2m, ready around 5:17 PM. That is 58 min before the original preshape, so preshape and every later step have moved earlier. The plan now has 5 turns instead of 7. Start checking the dough from 4:47 PM. To preshape at 6:15 PM as first planned, keep the dough near 78°F.
+      - paragraph: Bulk should take about 3h, ready around 5:15 PM. That is 1h before the original preshape, so preshape and every later step have moved earlier. The plan now has 5 turns instead of 7. Start checking the dough from 4:45 PM. To preshape at 6:15 PM as first planned, keep the dough near 78°F.
       - text: Next step in 30 min
       - checkbox "Complete Turn 1"
       - time: 2:45 PM

@@ -143,7 +143,7 @@
       - text: Dough temperature after mixing
       - spinbutton "Dough temperature after mixing": "80"
       - combobox "Temperature unit": °F
-      - paragraph: Bulk took 4h 10m. The estimate was 3h 39m.
+      - paragraph: Bulk took 4h 10m. The estimate was 3h 30m.
       - text: Next step in 30 min
       - checkbox "Complete Turn 1" [checked]
       - time: 2:45 PM

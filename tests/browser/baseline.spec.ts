@@ -192,7 +192,7 @@ test.describe('flows', () => {
   test('The dough temperature after mixing re-times bulk, and °C shows the same reading', async ({ page }) => {
     await open(page, 'mixed');
     await upNext(page).getByLabel('Dough temperature after mixing').fill('84');
-    await expect(upNext(page)).toContainText('Bulk should take about 3h 2m');
+    await expect(upNext(page)).toContainText('Bulk should take about 3h, ready around 5:15 PM');
     expect(await aria(page)).toMatchSnapshot('flow-after-mixing-84F.aria.yml');
     await choose(page, 'Temperature unit', '°C', upNext(page));
     await expect(upNext(page).getByLabel('Dough temperature after mixing')).toHaveValue('28.9');
