@@ -1172,6 +1172,6 @@ test('a damaged save with an absurd loaf count, reheat or mix capacity, or a hug
   const loaded = fromV6(s, NOW)!;
   assert.equal(loaded.recipes.house.settings.count, defaultSettings(recipeById('house')!).count);
   assert.deepEqual([loaded.reheat, loaded.mixCapacity], [30, 2]);
-  assert.equal(loaded.recipes.house.bake.done.length, 500);
+  assert.equal(loaded.recipes.house.bake.done.length, 2000);
   assert.doesNotThrow(() => scheduleView(loaded, NOW, String));
 });

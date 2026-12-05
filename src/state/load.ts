@@ -28,7 +28,8 @@ export const STORAGE_V6 = 'bread-planner.v6',
 type Raw = Record<string, unknown>;
 const isObject = (x: unknown): x is Raw => !!x && typeof x === 'object';
 const isFinite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
-const MAX_CHECKS = 500,
+// Room for every step of the largest plan, 100 loaves baked one at a time (about 520 steps).
+const MAX_CHECKS = 2000,
   EARLIEST = Date.UTC(2000, 0, 1),
   LATEST = Date.UTC(2100, 0, 1);
 /** A real calendar date, written YYYY-MM-DD. */

@@ -814,3 +814,23 @@ test('an add-in step after a turn that no longer fits comes with the last turn k
   assert.equal(at(r.steps, 'addins'), at(r.steps, 'turn1'));
   assert.ok(at(r.steps, 'addins') < at(r.steps, 'shape'));
 });
+
+test('bulk that ends before the first turn leaves an add-in step at its own time, with a valid date (decision 46)', () => {
+  for (const id of ['olive', 'sesame', 'oat-porridge']) {
+    const planned = plan(id, id === 'oat-porridge' ? { proof: 'warm' } : {}),
+      rest = at(planned, 'rest');
+    for (const after of ['shape', 'bench1']) {
+      const r = followDough(planned, ['rest', after], { rest, [after]: rest + minutes(10) }, 98);
+      assert.ok(
+        r.steps.every((s) => Number.isFinite(+s.at)),
+        `${id}, ${after} checked 10 min into bulk`,
+      );
+      assert.equal(at(r.steps, 'addins'), at(planned, 'addins'), id);
+    }
+  }
+  // A later step checked with no time, as only a damaged save has, doesn't add turns.
+  const planned = plan(),
+    rest = at(planned, 'rest'),
+    r = followDough(planned, ['rest', 'bench1'], { rest }, 78);
+  assert.ok(turnSteps(r.steps).length <= 7);
+});

@@ -211,9 +211,9 @@ export function followDough(
   // Bulk is over once preshape or any later step is checked; it ended at preshape, or at the first later check if
   // preshape was left unchecked.
   const shapeDone = base.steps[shapeAt].actual?.getTime();
-  const bulkEnd = bulkOver
-    ? (shapeDone ?? Math.min(...base.steps.slice(shapeAt).flatMap((s) => (s.actual ? [s.actual.getTime()] : []))))
-    : null;
+  // A later step checked with no time, as only an old or damaged save has, leaves no end: bulk then ends as estimated.
+  const firstLater = Math.min(...base.steps.slice(shapeAt).flatMap((s) => (s.actual ? [s.actual.getTime()] : [])));
+  const bulkEnd = bulkOver ? (shapeDone ?? (Number.isFinite(firstLater) ? firstLater : null)) : null;
   const end = estimate
     ? bulkEnd !== null
       ? Math.max(bulkEnd, latestChecked)
@@ -243,9 +243,15 @@ export function followDough(
     ...extra,
   );
   // An add-in step after a turn that no longer fits comes with the last turn kept, never at preshape (decision 46).
+  // With no turn kept (bulk ended before the first), the add-in keeps its own time.
   const lastTurnAt = Math.max(...kept.filter((s) => s.turn > 0).map((s) => s.at.getTime()));
   for (let i = 0; i < kept.length; i++)
-    if (kept[i].kind === 'addin' && !checked.has(kept[i].id) && kept[i].at.getTime() > lastTurnAt)
+    if (
+      Number.isFinite(lastTurnAt) &&
+      kept[i].kind === 'addin' &&
+      !checked.has(kept[i].id) &&
+      kept[i].at.getTime() > lastTurnAt
+    )
       kept[i] = { ...kept[i], at: new Date(lastTurnAt) };
   // While bulk runs, preshape waits for the dough: it and every later step (none checked yet) move to the estimated end.
   const result = liveSchedule(kept, done, doneAt),
