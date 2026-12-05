@@ -55,6 +55,12 @@ export type Settings = {
  */
 export const MIN_AUTOLYSE = 15;
 /**
+ * The most loaves in a batch, loaves in one mix, and minutes to reheat between oven batches. Far past any home bake,
+ * they keep a typo such as 9,999,999 loaves from freezing the page (decision 46).
+ */
+export const MAX_LOAVES = 100,
+  MAX_REHEAT = 240;
+/**
  * The longest autolyse for mostly white flour, 2 hours: the guides Michael reviewed give about an hour, and SourdoughGuru
  * 20 minutes to 2 hours (decisions 15 and 23). Preuss Country Bread, Olive Bread and Sesame Bread share it.
  */

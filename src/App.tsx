@@ -34,6 +34,14 @@ function App() {
       /* Keep the planner usable when browser storage is unavailable. */
     }
   }, [state]);
+  // A change saved in another tab of the planner is loaded here, so neither tab overwrites the other (decision 46).
+  useEffect(() => {
+    const reload = (e: StorageEvent) => {
+      if (e.key === STORAGE_V6 && e.newValue !== null) setState(load());
+    };
+    window.addEventListener('storage', reload);
+    return () => window.removeEventListener('storage', reload);
+  }, []);
   // The screen stays on while the planner is open and in front (decision 43).
   useEffect(() => keepScreenOn({ document, wakeLock: navigator.wakeLock }), []);
   const planner = useMemo(() => ({ state, update: setState }), [state]);

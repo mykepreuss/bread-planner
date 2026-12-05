@@ -148,7 +148,7 @@
       - text: Dough temperature after mixing
       - spinbutton "Dough temperature after mixing": "28.9"
       - combobox "Temperature unit": °C
-      - paragraph: Bulk took 2h 35m. The estimate was 2h 57m.
+      - paragraph: Bulk took 2h 35m. The estimate was 3h.
       - list "Later dough temperatures":
         - listitem:
           - strong: 29.4°C

@@ -57,7 +57,11 @@ function Amount({
         aria-label={label}
         aria-invalid={invalid}
         aria-describedby={describedBy}
-        title={invalid ? `Enter ${step === 1 ? 'a whole number' : 'a number'} of at least ${min}` : undefined}
+        title={
+          invalid
+            ? `Enter ${step === 1 ? 'a whole number' : 'a number'} ${max === undefined ? `of at least ${min}` : `from ${min} to ${max}`}`
+            : undefined
+        }
         type="number"
         inputMode="decimal"
         min={min}
@@ -128,7 +132,8 @@ export function NumberField({
           onChange={onChange}
           describedBy={note ? `field-${spec.cell}-note` : undefined}
         />
-        <span className="unit">{spec.unit}</span>
+        {/* "1 loaf", not "1 loaves" (decision 46). */}
+        <span className="unit">{spec.unit === 'loaves' && value === 1 ? 'loaf' : spec.unit}</span>
       </div>
       {note && (
         <p className="field-hint" id={`field-${spec.cell}-note`}>

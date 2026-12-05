@@ -1,5 +1,5 @@
 import { formula, totalHydration } from '../domain/formula.ts';
-import { schedule, coldProofWindow, mixingBowls } from '../domain/schedule.ts';
+import { schedule, coldProofWindow, mixingBowls, nameColdProof } from '../domain/schedule.ts';
 import {
   followDough,
   skippedSteps,
@@ -13,7 +13,7 @@ import {
 import { quietHourActions, quietestStart } from '../domain/quiet.ts';
 import { dateString, round } from '../domain/text.ts';
 import { planOf, selected, type PlannerState } from '../state/schema.ts';
-import { setChecked } from '../state/actions.ts';
+import { setChecked, bakeUnderway } from '../state/actions.ts';
 
 /**
  * What the Schedule tab shows for a planner at a moment: the live schedule, what is up next, whether the plan has
@@ -24,13 +24,10 @@ export function scheduleView(state: PlannerState, now: number, when: (d: Date) =
   const { recipe, settings, bake } = selected(state);
   const calc = formula(recipe, settings);
   const planned = schedule(planOf(state));
-  const { steps, shift, estimate, turns, bulkMinutes, checkFrom } = followDough(
-    planned,
-    bake.done,
-    bake.doneAt,
-    bake.doughTemp,
-    bake.bulkTemps,
-  );
+  const followed = followDough(planned, bake.done, bake.doneAt, bake.doughTemp, bake.bulkTemps);
+  const { shift, estimate, shown, turns, bulkMinutes, checkFrom } = followed;
+  // The cold proof is named from its live times, so the title and the daytime notice agree (decision 46).
+  const steps = nameColdProof(followed.steps.map((s) => (s.kind === 'fridge' ? { ...s } : s)));
   const doneStep = steps.find((s) => s.id === 'done'),
     firstStep = steps[0];
   const skipped = skippedSteps(steps, bake.done, planned),
@@ -44,9 +41,9 @@ export function scheduleView(state: PlannerState, now: number, when: (d: Date) =
     `${round(fromF(f, state.tempUnit), state.tempUnit === 'C' ? 1 : 0)}°${state.tempUnit}`;
   const advice =
     bulkMinutes !== null
-      ? bulkDoneText(bulkMinutes, estimate)
-      : estimate
-        ? bulkAdvice(estimate, when, { turns, hold: holdTemperature(estimate, now), temp: tempText })
+      ? bulkDoneText(bulkMinutes, shown)
+      : estimate && shown
+        ? bulkAdvice(shown, when, { turns, hold: holdTemperature(estimate, now), temp: tempText })
         : undefined;
   const shape = steps.find((s) => s.kind === 'preshape');
   // From 30 minutes before bulk should end, a turn's card leads with checking the dough.
@@ -86,6 +83,8 @@ export function scheduleView(state: PlannerState, now: number, when: (d: Date) =
     next,
     then: remaining[1] as LiveStep | undefined,
     stale,
+    // An ended plan whose shared start another recipe's bake holds: nothing to plan from here yet (decision 46).
+    startHeld: stale && bakeUnderway(state, now),
     tempText,
     advice,
     shape,

@@ -196,7 +196,7 @@
       - checkbox "Complete Cold proof (daytime)"
       - time: 7:20 AM
       - text: Cold proof (daytime)
-      - paragraph: Cover the shaped loaves in their baskets and refrigerate overnight.
+      - paragraph: Cover the shaped loaves in their baskets and refrigerate.
       - text: Next step in 12h 30m
       - checkbox "Complete Preheat oven and Dutch oven"
       - time: 7:50 PM

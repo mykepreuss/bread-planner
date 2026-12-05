@@ -105,3 +105,19 @@ test('the add-in step scales with the batch', () => {
     /^Stir together 6 cups chopped olives; 4 cups toasted walnuts/,
   );
 });
+
+test('weighed add-ins and the leaven note group thousands, as every other weight does (decision 46)', () => {
+  const oats = recipeById('oat-porridge')!,
+    dough = { count: 4, loafFlour: oats.defaults.loafFlour },
+    lines = addInLines(oats.addIns!, dough, oats.defaults, dough.count * dough.loafFlour);
+  assert.ok(
+    lines.some((l) => l.startsWith('1,000 g ')),
+    lines.join(' | '),
+  );
+  const house = recipeById('house')!,
+    leaven = schedule({
+      ...planOf({ ...freshState(Date.UTC(2026, 10, 21)) }),
+      settings: { ...defaultSettings(house), count: 10 },
+    }).find((s) => s.id === 'leaven')!;
+  assert.match(leaven.note, /You use 1,000 g in the dough/);
+});

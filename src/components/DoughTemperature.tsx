@@ -73,6 +73,7 @@ export function DoughTemperature({
   onChange,
   onUnit,
   advice,
+  onEditing,
 }: {
   id: string;
   valueF: number | null;
@@ -80,6 +81,8 @@ export function DoughTemperature({
   onChange: (f: number | null) => void;
   onUnit: (u: TempUnit) => void;
   advice?: string;
+  /** Told when the field gains and loses focus, so the caller can keep it in place while it is typed in. */
+  onEditing?: (editing: boolean) => void;
 }) {
   const shown = valueF === null ? '' : String(Math.round(fromF(valueF, unit) * 10) / 10);
   const [draft, setDraft] = useState(shown),
@@ -104,9 +107,13 @@ export function DoughTemperature({
         invalid={invalid}
         onDraft={change}
         onUnit={onUnit}
-        onFocus={() => setFocused(true)}
+        onFocus={() => {
+          setFocused(true);
+          onEditing?.(true);
+        }}
         onBlur={() => {
           setFocused(false);
+          onEditing?.(false);
           if (invalid) setDraft(shown);
         }}
       />

@@ -51,7 +51,7 @@
     - strong: 5:20 AM
     - text: Monday, Nov 23 Your batch Number of loaves
     - spinbutton "Number of loaves": "1"
-    - text: loaves One mix makes up to
+    - text: loaf One mix makes up to
     - spinbutton "One mix makes up to": "2"
     - text: loaves
     - paragraph: The loaf in one mix. Applies to every recipe.

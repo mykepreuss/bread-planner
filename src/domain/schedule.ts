@@ -1,6 +1,6 @@
 import { formula, type Formula, type Weighed } from './formula.ts';
 import { HOUSE, TARTINE, COOLING } from './methods.ts';
-import { FLOUR_NAMES, type Recipe, type Settings } from './recipes.ts';
+import { FLOUR_NAMES, MAX_LOAVES, MAX_REHEAT, type Recipe, type Settings } from './recipes.ts';
 import { addInLines, addInNote, addInTicks, prepNote, prepTicks } from './addins.ts';
 import { dateString } from './text.ts';
 
@@ -172,7 +172,8 @@ const LEAVEN_CUE =
 const TARTINE_MIX = {
   note: "Disperse the leaven used in the initial water, about 80°F / 27°C. Add Anita's all-purpose and whole-wheat flour; mix until no dry flour remains. Cover and rest; the book gives 25 to 40 minutes.",
 };
-const gram = (n: number) => `${Math.round(n * 10) / 10} g`;
+/** Grams as the screen writes them everywhere: grouped, with at most one decimal (decision 46). */
+const gram = (n: number) => `${n.toLocaleString(undefined, { maximumFractionDigits: 1 })} g`;
 
 /**
  * How long a Tartine recipe's loaves stay in the fridge, as its step and the oven card say: the book's "10 to 12 hours",
@@ -246,8 +247,10 @@ function houseTurnNote(n: number) {
  * 1,000 batches, or the date and time are not a real local time.
  */
 export function schedule(input: PlanInput): Step[] {
-  const { recipe, settings } = input,
-    r = formula(recipe, settings);
+  const { recipe, settings } = input;
+  // Checked before any per-loaf or per-bowl work, so a huge count returns at once (decision 46).
+  if (!Number.isInteger(settings.count) || settings.count > MAX_LOAVES || !(input.reheat <= MAX_REHEAT)) return [];
+  const r = formula(recipe, settings);
   if (!r) return [];
   const tartine = recipe.method === 'tartine',
     rows: Row[] = [];
@@ -643,20 +646,44 @@ export function schedule(input: PlanInput): Step[] {
     return [];
   const start = chosen.getTime() - (input.anchor === 'done' ? finish * 60000 : 0);
   const steps = rows
-    .map(({ offset, ...step }): Step => ({ ...step, at: new Date(start + offset * 60000) }))
+    .map(({ offset, ...step }): Step => ({
+      ...step,
+      // A later batch's warm-up or take-out moves nothing: the batch before it is already in the oven (decision 46).
+      movesPlan: step.kind === 'warmup' && step.id !== 'warmup' ? false : step.movesPlan,
+      at: new Date(start + offset * 60000),
+    }))
     .sort((a, b) => a.at.getTime() - b.at.getTime());
-  // An overnight proof that falls within one day is named for what it is.
-  if (!tartine && !coldProofWindow(steps)?.overnight) {
-    const fridge = steps.find((s) => s.kind === 'fridge');
-    if (fridge) fridge.title = 'Cold proof (daytime)';
-  }
+  return nameColdProof(steps);
+}
+
+const DAYTIME = 'Cold proof (daytime)',
+  OVERNIGHT = 'Overnight cold proof';
+
+/**
+ * Names a House-method cold proof for what it is: "Overnight cold proof", or "Cold proof (daytime)" when it falls
+ * within one day, with a note that doesn't say overnight. Run on the plan and again on the live times, so the title
+ * always agrees with the cold proof's own times and the daytime notice (decision 46).
+ */
+export function nameColdProof<T extends Step>(steps: T[]): T[] {
+  const fridge = steps.find((s) => s.kind === 'fridge');
+  if (!fridge || (fridge.title !== DAYTIME && fridge.title !== OVERNIGHT)) return steps;
+  const daytime = !coldProofWindow(steps)!.overnight;
+  fridge.title = daytime ? DAYTIME : OVERNIGHT;
+  fridge.note = daytime
+    ? fridge.note.replace('and refrigerate overnight.', 'and refrigerate.')
+    : fridge.note.replace(/and refrigerate\.(?= |$)/, 'and refrigerate overnight.');
   return steps;
 }
 
-/** When the cold proof starts and ends, and whether it runs overnight (ends on a later date). */
+/**
+ * When the cold proof starts and ends, and whether it runs overnight (ends on a later date). It ends when the first
+ * loaves come out of the fridge, as the timeline has it, so a late or early check after the fridge counts.
+ */
 export function coldProofWindow(steps: Step[]) {
   const fridge = steps.find((s) => s.kind === 'fridge');
   if (!fridge) return null;
-  const end = new Date(fridge.at.getTime() + fridge.minutes * 60000);
-  return { start: fridge.at, end, minutes: fridge.minutes, overnight: dateString(fridge.at) !== dateString(end) };
+  const out = steps.find((s) => s.id === 'warmup' && s.at.getTime() > fridge.at.getTime()),
+    end = out ? out.at : new Date(fridge.at.getTime() + fridge.minutes * 60000),
+    minutes = Math.round((end.getTime() - fridge.at.getTime()) / 60000);
+  return { start: fridge.at, end, minutes, overnight: dateString(fridge.at) !== dateString(end) };
 }

@@ -13,7 +13,7 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from '@/components/ui/alert-dialog';
-import { FLOUR_NAMES } from '@/domain/recipes';
+import { FLOUR_NAMES, MAX_LOAVES } from '@/domain/recipes';
 import { addInLines, isWeighed } from '@/domain/addins';
 import { mixingBowls } from '@/domain/schedule';
 import { formula, totalHydration } from '@/domain/formula';
@@ -96,7 +96,10 @@ export function IngredientsTab() {
         <div className="form-stack">
           <Panel title="Your batch">
             <FieldGroup
-              specs={[spec('count', 'Number of loaves', 'loaves', 1, 1), spec('loafFlour', 'Flour per loaf', 'g', 1)]}
+              specs={[
+                { ...spec('count', 'Number of loaves', 'loaves', 1, 1), max: MAX_LOAVES },
+                spec('loafFlour', 'Flour per loaf', 'g', 1),
+              ]}
             />
             {r && <p className="field-note">Makes {g(r.loafWeight)} g of dough per loaf.</p>}
             <div className="hydration-control">
@@ -223,7 +226,7 @@ export function IngredientsTab() {
                     : `Mix the flour and first water addition. Keep the final-mix ingredients separate.${eachBowl}`
                 }
               >
-                <Weights rows={inBowl(r.initial)} />
+                <Weights rows={inBowl(r.initial).filter(([, n]) => n > 0)} />
               </Panel>
               <Panel
                 title={book ? '02 / Salt and remaining water' : '02 / Final mix'}
@@ -233,7 +236,7 @@ export function IngredientsTab() {
                     : 'Add after the autolyse, once the leaven is ready.'
                 }${eachBowl}`}
               >
-                <Weights rows={inBowl(r.final)} />
+                <Weights rows={inBowl(r.final).filter(([, n]) => n > 0)} />
               </Panel>
               {d.addIns && (
                 <Panel

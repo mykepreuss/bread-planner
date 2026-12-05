@@ -134,6 +134,9 @@ export function shownState(state: PlannerState, now: number): PlannerState {
   if (!suggesting(state, now)) return state;
   const start = suggestedStart(planOf(state), now);
   if (!start) return state;
+  // A dough temperature or ticks left on a chosen plan that has ended belong to that plan, not the suggestion
+  // (decision 46).
+  if (state.timeChosen) state = clearTemperatures(state);
   const moved = {
     ...state,
     anchor: 'leaven' as const,
@@ -206,7 +209,9 @@ export function startLeavenAt(state: PlannerState, at: Date, proof: 'cold' | 'wa
  * can't. It is offered only once a plan has ended, when nothing is checked or every step is checked or skipped.
  */
 export function planNextBake(state: PlannerState, now: number): PlannerState {
-  return clearChecklist({ ...state, date: tomorrow(now), timeChosen: false });
+  // The start is shared: while another recipe's bake is under way it stays, and only this checklist clears (decision 46).
+  const cleared = clearChecklist(state);
+  return bakeUnderway(cleared, now) ? cleared : { ...cleared, date: tomorrow(now), timeChosen: false };
 }
 
 /**

@@ -1,3 +1,4 @@
+import { MAX_REHEAT } from '@/domain/recipes';
 import { Snowflake } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
@@ -51,7 +52,7 @@ export function OvenCard({
         </div>
         {batches > 1 && (
           <NumberField
-            spec={{ cell: 'reheat', label: 'Reheat between batches', unit: 'min', step: 1 }}
+            spec={{ cell: 'reheat', label: 'Reheat between batches', unit: 'min', max: MAX_REHEAT, step: 1 }}
             value={reheat}
             onChange={onReheat}
           />

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Clock3, RotateCcw, Snowflake, Moon, X, Wheat } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,6 +25,31 @@ type StepActions = {
 };
 
 /** One step on the timeline: its check box, time, title and badges, Done at fields, note and cue, and the gap to the next step. A mixing step lists what goes in, each with its own tick-off. Start of bulk also has the dough temperature. */
+/**
+ * The date a step was done. A new date can move the step to another day's group, which rebuilds the field, so the
+ * date is held while it is being typed and saved when the field is left or Enter is pressed (decision 46).
+ */
+function DoneAtDate({ label, value, onCommit }: { label: string; value: string; onCommit: (date: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    if (draft !== null && draft !== value) onCommit(draft);
+    setDraft(null);
+  };
+  return (
+    <Input
+      type="date"
+      aria-label={label}
+      value={draft ?? value}
+      onFocus={() => setDraft(value)}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') commit();
+      }}
+    />
+  );
+}
+
 function TimelineStep({
   step,
   done,
@@ -86,11 +111,10 @@ function TimelineStep({
             <span className="done-at-label" id={`done-at-label-${step.id}`}>
               Done at
             </span>
-            <Input
-              type="date"
-              aria-label={`Date ${step.title} was done`}
+            <DoneAtDate
+              label={`Date ${step.title} was done`}
               value={dateString(step.actual)}
-              onChange={(e) => onRetime(step.id, e.target.value, clockText(step.actual!))}
+              onCommit={(date) => onRetime(step.id, date, clockText(step.actual!))}
             />
             <Input
               type="time"
@@ -152,6 +176,7 @@ export function Timeline({
   skipped,
   next,
   stale,
+  startHeld,
   nightIds,
   gaps,
   completed,
@@ -170,6 +195,7 @@ export function Timeline({
   skipped: string[];
   next?: LiveStep;
   stale: boolean;
+  startHeld: boolean;
   nightIds: Set<string>;
   gaps: Map<string, number>;
   completed: number;
@@ -219,13 +245,20 @@ export function Timeline({
       )}
       {stale && doneStep && (
         <p className="notice" role="status">
-          <span>
-            This plan ended {calendarText(doneStep.at)}.{' '}
-            <Button variant="link" className="inline-link" onClick={onPlanNext}>
-              Plan the next bake
-            </Button>{' '}
-            to move it to tomorrow and keep every setting.
-          </span>
+          {startHeld ? (
+            <span>
+              This plan ended {calendarText(doneStep.at)}. Another recipe's bake is under way, and the start is shared,
+              so it stays until that bake is done.
+            </span>
+          ) : (
+            <span>
+              This plan ended {calendarText(doneStep.at)}.{' '}
+              <Button variant="link" className="inline-link" onClick={onPlanNext}>
+                Plan the next bake
+              </Button>{' '}
+              to move it to tomorrow and keep every setting.
+            </span>
+          )}
         </p>
       )}
       {!steps.length && (

@@ -62,6 +62,9 @@ export function ScheduleTab({ onViewIngredients }: { onViewIngredients: () => vo
     checks = v.bake.done;
   // A check that asks first is recorded at the tap, so what it skips is what the question counted.
   // `shown` is the screen's moment, so a suggested start is kept as it was shown (decision 25).
+  const [typingAfterMix, setTypingAfterMix] = useState(false);
+  // The dialog's last question, kept while it closes so its text doesn't empty out (decision 46).
+  const lastAsked = useRef<{ title: string; skips: number }>({ title: '', skips: 0 });
   const [asking, setAsking] = useState<{ id: string; title: string; skips: number; at: number; shown: number } | null>(
     null,
   );
@@ -73,6 +76,7 @@ export function ScheduleTab({ onViewIngredients }: { onViewIngredients: () => vo
       const title = v.steps.find((s) => s.id === id)?.title ?? '';
       if (ask) {
         asked.current = id;
+        lastAsked.current = { title, skips: skips.length };
         return setAsking({ id, title, skips: skips.length, at, shown: now });
       }
     }
@@ -89,10 +93,13 @@ export function ScheduleTab({ onViewIngredients }: { onViewIngredients: () => vo
       onChange={(f) => update((s) => act.setDoughTemp(s, f))}
       onUnit={onUnit}
       advice={v.advice}
+      onEditing={id === 'now-dough-temp' ? setTypingAfterMix : undefined}
     />
   );
+  // While the after-mixing reading is being typed in Up next, it stays in place: the first digit saves a value, which
+  // would otherwise swap it for "Dough temperature now" mid-entry (decision 46).
   const nowBulk =
-    v.temperatureField === 'now' ? (
+    v.temperatureField === 'now' && !typingAfterMix ? (
       <Remeasure
         id="now-dough-temp"
         unit={state.tempUnit}
@@ -100,7 +107,7 @@ export function ScheduleTab({ onViewIngredients }: { onViewIngredients: () => vo
         onAdd={(f) => update((s) => act.addReading(s, f, Date.now()))}
         advice={v.advice}
       />
-    ) : v.temperatureField === 'after mixing' ? (
+    ) : v.temperatureField !== null ? (
       afterMixField('now-dough-temp')
     ) : undefined;
   const shape = v.shape;
@@ -185,6 +192,7 @@ export function ScheduleTab({ onViewIngredients }: { onViewIngredients: () => vo
           skipped={v.skipped}
           next={v.next}
           stale={v.stale}
+          startHeld={v.startHeld}
           nightIds={v.nightIds}
           gaps={v.gaps}
           completed={v.completed}
@@ -217,9 +225,10 @@ export function ScheduleTab({ onViewIngredients }: { onViewIngredients: () => vo
           }}
         >
           <AlertDialogHeader>
-            <AlertDialogTitle>Skip {asking?.skips} earlier steps?</AlertDialogTitle>
+            <AlertDialogTitle>Skip {(asking ?? lastAsked.current).skips} earlier steps?</AlertDialogTitle>
             <AlertDialogDescription>
-              Checking "{asking?.title}" marks {asking?.skips} earlier steps as Skipped. You can still check them later.
+              Checking "{(asking ?? lastAsked.current).title}" marks {(asking ?? lastAsked.current).skips} earlier steps
+              as Skipped. You can still check them later.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
