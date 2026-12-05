@@ -195,7 +195,8 @@ test('the estimate runs from when bulk actually started, and preshape follows it
     rest = at(planned, 'rest');
   const { steps, estimate } = followDough(planned, ['rest'], { rest: rest + minutes(20) }, 82);
   assert.equal(+estimate!.readyAt, rest + minutes(20) + minutes(199));
-  assert.equal(at(steps, 'shape'), rest + minutes(20) + minutes(199));
+  // Preshape is on the half-hour mark from the actual start nearest the estimate: 3h 30m, after six turns.
+  assert.equal(at(steps, 'shape'), rest + minutes(20) + minutes(210));
 });
 
 test('without a dough temperature, the schedule is exactly the live schedule', () => {
@@ -218,7 +219,8 @@ test('warm dough brings preshape and every later step forward, and drops the tur
     rest = at(planned, 'rest'),
     { steps, estimate, turns, shift } = followDough(planned, [], {}, 84);
   assert.equal(estimate!.minutes, 182);
-  assert.equal(at(steps, 'shape'), rest + minutes(182));
+  // The nearest half-hour mark to 3h 2m is 3h, 30 minutes after Turn 5 (decision 45).
+  assert.equal(at(steps, 'shape'), rest + minutes(180));
   assert.deepEqual(
     turnSteps(steps).map((s) => [s.id, +s.at - rest]),
     [1, 2, 3, 4, 5].map((n) => [`turn${n}`, minutes(30 * n)]),
@@ -226,7 +228,7 @@ test('warm dough brings preshape and every later step forward, and drops the tur
   assert.deepEqual(turns, { planned: 7, now: 5, capped: false });
   assert.equal(shift, 0, 'the check-off shift is reported apart from the temperature');
   for (const id of ['fold', 'fridge', 'preheat', 'done'])
-    assert.equal(at(steps, id), at(planned, id) - minutes(58), id);
+    assert.equal(at(steps, id), at(planned, id) - minutes(60), id);
 });
 
 test('cool dough moves preshape later and adds a turn every 30 minutes, for up to one more hour', () => {
@@ -271,6 +273,29 @@ test('very cool dough still gets at most two extra turns, but a checked turn pas
   assert.equal(turnSteps(followDough(planned, ['rest', ...turnIds], doneAt, 55).steps).length, 12);
   const over = turnSteps(followDough(planned, ['rest', 'shape'], { rest, shape: rest + minutes(600) }, 55).steps);
   assert.equal(over.length, 9, 'after a late preshape, skipped turns stop at the cap too');
+});
+
+test('the dough rests 30 minutes between its last turn and preshape, whatever its temperature (decision 45)', () => {
+  for (const id of ['house', 'olive', 'sesame', 'tartine', 'whole-wheat', 'country-rye', 'emmer', 'oat-porridge']) {
+    const planned = plan(id);
+    for (let f = 50; f <= 100; f += 0.5) {
+      const r = followDough(planned, [], {}, f),
+        shape = at(r.steps, 'shape'),
+        last = turnSteps(r.steps).at(-1)!,
+        gap = (shape - +last.at) / minutes(1);
+      if (r.turns!.capped) assert.ok(gap >= 30, `${id} ${f}°F: capped dough rests ${gap} min`);
+      else {
+        assert.equal(gap, 30, `${id} ${f}°F`);
+        assert.ok(Math.abs(shape - +r.estimate!.readyAt) <= minutes(15), `${id} ${f}°F: within 15 min of the estimate`);
+        assert.ok(+r.checkFrom! <= +last.at, `${id} ${f}°F: the dough check opens by the last turn`);
+      }
+    }
+  }
+  // Very cool dough past the two extra turns rests until the estimate itself.
+  const cold = followDough(plan(), [], {}, 72),
+    rest = at(plan(), 'rest');
+  assert.equal(at(cold.steps, 'shape'), rest + minutes(317));
+  assert.equal(cold.turns!.capped, true);
 });
 
 test('Olive and Sesame follow the dough as the Preuss loaf does: 4 hours at 78°F, and nine turns at most', () => {
@@ -328,7 +353,7 @@ test('a later reading re-times only what is left of bulk', () => {
   );
 });
 
-test('preshape never comes before a turn that was already checked, and checked turns stay', () => {
+test('preshape comes at least 30 minutes after a turn that was already checked, and checked turns stay', () => {
   const planned = plan(),
     rest = at(planned, 'rest'),
     done = ['rest', 'turn1', 'turn2', 'turn3', 'turn4', 'turn5', 'turn6'];
@@ -338,7 +363,7 @@ test('preshape never comes before a turn that was already checked, and checked t
     Object.fromEntries(done.map((id, i) => [id, rest + minutes(30 * i)])),
     93,
   );
-  assert.equal(at(steps, 'shape'), rest + minutes(180), '93°F says 2h, but turn 6 was done at 3h');
+  assert.equal(at(steps, 'shape'), rest + minutes(210), '93°F says 2h, but turn 6 was done at 3h, so 30 minutes after');
   assert.ok(steps.some((s) => s.id === 'turn6'));
   assert.ok(!steps.some((s) => s.id === 'turn7'));
 });

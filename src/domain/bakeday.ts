@@ -86,12 +86,13 @@ export const inTempRange = (n: number, unit: TempUnit) =>
 export type BulkReading = { at: number; f: number };
 
 /**
- * Turns fall every 30 minutes from the start of bulk, and none comes closer than 15 minutes to preshape. Cool dough
- * gets at most one more hour of folds (two turns), as Tartine allows; after that it rests covered until it is ready.
- * From 30 minutes before bulk should end, the dough decides: the turn card leads with checking it.
+ * Turns fall every 30 minutes from the start of bulk, and the dough rests 30 minutes after the last one before preshape
+ * (decision 45; a turn could come as close as 15 minutes until then). Cool dough gets at most one more hour of folds
+ * (two turns), as Tartine allows; after that it rests covered until it is ready. From 30 minutes before bulk should
+ * end, or the last turn if that is sooner, the dough decides: the turn card leads with checking it.
  */
 const TURN_EVERY = 30,
-  TURN_MARGIN = 15,
+  TURN_MARGIN = 30,
   MAX_EXTRA_TURNS = 2,
   CHECK_LEAD = 30;
 /** Fermentation speed relative to dough at the 78°F reference. */
@@ -154,10 +155,12 @@ export function holdTemperature(e: BulkEstimate, now: number) {
 
 /**
  * The live schedule with bulk following the dough. Without a temperature it is `liveSchedule` unchanged. With one,
- * preshape moves to the estimated end of bulk and everything after it keeps its spacing, as a late check-off would.
- * Turns stay on their 30-minute marks from the start of bulk: ones that no longer fit 15 minutes before preshape drop
- * off, and cool dough gets up to two more, as Michael chose on 2026-11-21. Checked turns always stay, and preshape
- * never comes before the latest one. Once preshape or a later step is checked, the estimate moves nothing: the turns
+ * preshape moves to the 30-minute mark from the start of bulk nearest the estimated end, so it comes 30 minutes after
+ * the last turn and within 15 minutes of the estimate (decision 45), and everything after it keeps its spacing, as a
+ * late check-off would. Turns stay on their marks: ones that no longer fit 30 minutes before preshape drop off, and
+ * cool dough gets up to two more, as Michael chose on 2026-11-21. Dough that needs longer than that rests until the
+ * estimate itself. Checked turns always stay, and preshape never comes sooner than 30 minutes after the latest checked
+ * step of bulk. Once preshape or a later step is checked, the estimate moves nothing: the turns
  * shown are the ones due before preshape was actually done, plus any that were checked.
  */
 export function followDough(
@@ -191,15 +194,22 @@ export function followDough(
     ...base.steps.filter((s) => s.actual && s.bulk).map((s) => s.actual!.getTime()),
     -Infinity,
   );
-  // While bulk runs it ends at the estimate; once preshape is done, at that time. Never before the latest checked turn.
-  const end = estimate
-    ? Math.max(shape.actual ? shape.actual.getTime() : estimate.readyAt.getTime(), latestChecked)
-    : null;
   const turnAt = (n: number) => begin + n * TURN_EVERY * MINUTE;
+  const cap = turns.length + MAX_EXTRA_TURNS;
+  // While bulk runs it ends at the half-hour mark nearest the estimate, 30 minutes after the last turn, or at the
+  // estimate itself once that is past the capped turns' rest. Once preshape is done, at that time. Never sooner than 30
+  // minutes after the latest checked step of bulk.
+  const ready = estimate?.readyAt.getTime() ?? 0,
+    mark = Math.max(1, Math.round((ready - begin) / (TURN_EVERY * MINUTE))),
+    snapped = mark <= cap + 1 ? turnAt(mark) : ready;
+  const end = estimate
+    ? shape.actual
+      ? Math.max(shape.actual.getTime(), latestChecked)
+      : Math.max(snapped, latestChecked + TURN_MARGIN * MINUTE)
+    : null;
   const inTime = (n: number) =>
     end === null ? n <= turns.length : bulkOver ? turnAt(n) < end : turnAt(n) <= end - TURN_MARGIN * MINUTE;
-  const cap = turns.length + MAX_EXTRA_TURNS,
-    fits = (n: number) => inTime(n) && n <= cap;
+  const fits = (n: number) => inTime(n) && n <= cap;
   const keep = (n: number) => checked.has(`turn${n}`) || fits(n);
   const kept = steps.filter((s) => !s.turn || keep(s.turn)),
     last = turns.at(-1)!,
@@ -233,9 +243,13 @@ export function followDough(
     shift: result.shift,
     estimate,
     bulkMinutes,
-    checkFrom: checkFrom(moved[from].at),
+    // The check opens by the last turn at the latest, since preshape can be up to 15 minutes before the estimate.
+    checkFrom:
+      moving && estimate
+        ? new Date(Math.min(estimate.checkFrom.getTime(), moved[from].at.getTime() - CHECK_LEAD * MINUTE))
+        : checkFrom(moved[from].at),
     turns: moving
-      ? { planned: turns.length, now: kept.filter((s) => s.turn > 0).length, capped: inTime(cap + 1) }
+      ? { planned: turns.length, now: kept.filter((s) => s.turn > 0).length, capped: mark > cap + 1 }
       : null,
   };
 }
