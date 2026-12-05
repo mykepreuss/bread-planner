@@ -56,7 +56,8 @@ export function quarters(n: number) {
   return `${whole || ''}${FRACTIONS[q % 4]}`;
 }
 
-const grams = (n: number) => `${Math.round(n * 10) / 10} g`;
+/** Grams as the screen writes them everywhere: grouped, with at most one decimal (decision 46). */
+const grams = (n: number) => `${n.toLocaleString(undefined, { maximumFractionDigits: 1 })} g`;
 
 /** A measured add-in's amount with its unit at `scale` times the book's batch, as in "3 cups" or "1½ lemons". */
 export function measureOf(item: MeasuredAddIn, scale: number) {

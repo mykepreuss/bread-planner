@@ -1,6 +1,6 @@
 import { Wheat } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { MIN_AUTOLYSE } from '@/domain/recipes';
+import { MAX_LOAVES, MIN_AUTOLYSE } from '@/domain/recipes';
 import { Panel } from './Panel';
 import { NumberField, SettingField, spec } from './NumberField';
 import { bowlNote, g } from './text';
@@ -36,9 +36,16 @@ export function BatchCard({
   return (
     <Panel title="Your batch" icon={<Wheat size={18} />} className="setup-card">
       <div className="field-grid">
-        <SettingField spec={spec('count', 'Number of loaves', 'loaves', 1, 1)} />
+        <SettingField spec={{ ...spec('count', 'Number of loaves', 'loaves', 1, 1), max: MAX_LOAVES }} />
         <NumberField
-          spec={{ cell: 'mix-capacity', label: 'One mix makes up to', unit: 'loaves', min: 1, step: 1 }}
+          spec={{
+            cell: 'mix-capacity',
+            label: 'One mix makes up to',
+            unit: 'loaves',
+            min: 1,
+            max: MAX_LOAVES,
+            step: 1,
+          }}
           value={mixCapacity}
           onChange={onMixCapacity}
           note={bowlNote(count, bowls)}

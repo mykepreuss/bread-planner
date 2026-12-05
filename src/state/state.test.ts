@@ -115,13 +115,15 @@ test('version 6 saves are checked as version 5 ones were', () => {
   Object.assign(s.plan.recipes.house.settings, { count: 1.5, loafFlour: 0, held: -2, hydration: null, leaven: -3 });
   s.plan.recipes.house.settings.flours.rye = 'x';
   s.plan.recipes.house.bake = {
-    done: ['leaven', 3],
-    doneAt: { leaven: 1, mix: 2 },
+    done: ['leaven', 3, 'autolyse', 'feed'],
+    // Times outside 2000 to 2100 are a damaged save (decision 46): 1970, and far past what a date can show.
+    doneAt: { leaven: NOW - 60000, mix: NOW, autolyse: 1, feed: 1e17 },
     doughTemp: 140,
     bulkTemps: [
-      { at: 5, f: 80 },
-      { at: 5, f: 82 },
+      { at: NOW + 5, f: 80 },
+      { at: NOW + 5, f: 82 },
       { at: 'x', f: 80 },
+      { at: 5, f: 80 },
     ],
     added: ['mix:salt', 3, 'mix:salt', null],
   };
@@ -147,10 +149,10 @@ test('version 6 saves are checked as version 5 ones were', () => {
     [2, 500, 10, 78, 20, 10],
   );
   assert.deepEqual(house.bake, {
-    done: ['leaven'],
-    doneAt: { leaven: 1 },
+    done: ['leaven', 'autolyse', 'feed'],
+    doneAt: { leaven: NOW - 60000 },
     doughTemp: null,
-    bulkTemps: [{ at: 5, f: 82 }],
+    bulkTemps: [{ at: NOW + 5, f: 82 }],
     added: ['mix:salt'],
   });
   // The menu keeps Tartine first and gains the rest, so the saved House stays selected. Before November 22, 2026 a
@@ -1131,4 +1133,45 @@ test('the 3-minute window uses the time the screen shows: a suggested start, and
   assert.ok(shape > planned('shape') + 10 * MIN, 'the estimate moved preshape later');
   const shaped = act.setChecked(s, 'shape', true, shape + 2 * MIN);
   assert.equal(selected(shaped).bake.doneAt.shape, shape);
+});
+
+test("Plan the next bake keeps the shared start while another recipe's bake is under way (decision 46)", () => {
+  // Tartine's bake is under way; Preuss Country Bread's plan from the same start has ended with nothing checked.
+  let s = act.setChecked(
+    act.selectRecipe({ ...plan(), date: '2026-11-20', time: '09:00' }, 'tartine'),
+    'leaven',
+    true,
+    at(2026, 11, 20, 9, 0),
+  );
+  s = act.selectRecipe(s, 'house');
+  const later = at(2026, 11, 21, 15, 20),
+    next = act.planNextBake(s, later);
+  assert.deepEqual([next.date, next.time, next.timeChosen], ['2026-11-20', '09:00', true]);
+  assert.equal(scheduleView(s, later, String).startHeld, true);
+  assert.deepEqual(next.recipes.tartine.bake, s.recipes.tartine.bake);
+});
+
+test("a dough temperature and ticks left on an ended plan with nothing checked don't carry into the suggestion (decision 46)", () => {
+  const s = act.setAdded(
+    act.setDoughTemp({ ...plan(), date: '2026-11-14', time: '09:00' }, 86),
+    'leaven:starter',
+    true,
+  );
+  const shown = act.shownState(s, NOW);
+  assert.equal(act.suggesting(s, NOW), true);
+  assert.deepEqual([selected(shown).bake.doughTemp, selected(shown).bake.added], [null, []]);
+  const checked = act.setChecked(s, 'feed', true, NOW);
+  assert.deepEqual([selected(checked).bake.doughTemp, selected(checked).bake.added], [null, []]);
+});
+
+test('a damaged save with an absurd loaf count, reheat or mix capacity, or a huge checklist, loads safely (decision 46)', () => {
+  const s = JSON.parse(serialize(freshState(NOW)));
+  s.plan.recipes.house.settings.count = 9_999_999;
+  s.plan.recipes.house.bake.done = Array.from({ length: 200_000 }, (_, i) => `step${i}`);
+  Object.assign(s.plan, { reheat: 1e15, mixCapacity: 1e9 });
+  const loaded = fromV6(s, NOW)!;
+  assert.equal(loaded.recipes.house.settings.count, defaultSettings(recipeById('house')!).count);
+  assert.deepEqual([loaded.reheat, loaded.mixCapacity], [30, 2]);
+  assert.equal(loaded.recipes.house.bake.done.length, 500);
+  assert.doesNotThrow(() => scheduleView(loaded, NOW, String));
 });

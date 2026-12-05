@@ -225,7 +225,7 @@ test('warm dough brings preshape and every later step forward, and drops the tur
     turnSteps(steps).map((s) => [s.id, +s.at - rest]),
     [1, 2, 3, 4, 5].map((n) => [`turn${n}`, minutes(30 * n)]),
   );
-  assert.deepEqual(turns, { planned: 7, now: 5, capped: false });
+  assert.deepEqual(turns, { planned: 7, now: 5, capped: false, left: 5, byCheck: false });
   assert.equal(shift, 0, 'the check-off shift is reported apart from the temperature');
   for (const id of ['fold', 'fridge', 'preheat', 'done'])
     assert.equal(at(steps, id), at(planned, id) - minutes(60), id);
@@ -243,7 +243,7 @@ test('cool dough moves preshape later and adds a turn every 30 minutes, for up t
   );
   assert.equal(t8[7].title, 'Turn 8');
   assert.equal(t8[7].note, t8[6].note);
-  assert.deepEqual(slight.turns, { planned: 7, now: 8, capped: false });
+  assert.deepEqual(slight.turns, { planned: 7, now: 8, capped: false, left: 8, byCheck: false });
   const { steps, turns } = followDough(planned, [], {}, 72),
     t = turnSteps(steps);
   assert.deepEqual(
@@ -251,7 +251,7 @@ test('cool dough moves preshape later and adds a turn every 30 minutes, for up t
     Array.from({ length: 9 }, (_, i) => `turn${i + 1}`),
     '72°F: two extra turns, then the dough rests',
   );
-  assert.deepEqual(turns, { planned: 7, now: 9, capped: true });
+  assert.deepEqual(turns, { planned: 7, now: 9, capped: true, left: 9, byCheck: false });
   assert.equal(at(steps, 'shape'), rest + minutes(317));
   assert.equal(at(steps, 'done'), at(planned, 'done') + minutes(77));
   assert.equal(
@@ -347,9 +347,13 @@ test('Olive and Sesame follow the dough as the Preuss loaf does: 4 hours at 78°
     assert.deepEqual([atReference.planned, atReference.minutes], [240, 240], id);
     assert.equal(bulkEstimate(steps, 82)!.minutes, 199, id);
     const follow = (f: number) => followDough(planned, [], {}, f);
-    assert.deepEqual(follow(BULK_REFERENCE_F).turns, { planned: 7, now: 7, capped: false }, id);
-    assert.deepEqual(follow(76).turns, { planned: 7, now: 8, capped: false }, id);
-    assert.deepEqual(follow(55).turns, { planned: 7, now: 9, capped: true }, id);
+    assert.deepEqual(
+      follow(BULK_REFERENCE_F).turns,
+      { planned: 7, now: 7, capped: false, left: 7, byCheck: false },
+      id,
+    );
+    assert.deepEqual(follow(76).turns, { planned: 7, now: 8, capped: false, left: 8, byCheck: false }, id);
+    assert.deepEqual(follow(55).turns, { planned: 7, now: 9, capped: true, left: 9, byCheck: false }, id);
     assert.equal(follow(55).steps.filter((s) => /^turn\d+$/.test(s.id)).length, 9, id);
   }
 });
@@ -760,4 +764,53 @@ test("the gap shown between steps is the time to the next step, not the step's o
   assert.equal(stepGaps(four).get('out-1'), 0, 'steps that start together show no gap');
   assert.equal(gap(steps.at(-1)!.id), 0);
   for (const [id, n] of gaps) assert.ok(n >= 0, id);
+});
+
+test('after the last turn, the note gives no folding advice and no temperature to get back on plan (decision 46)', () => {
+  const planned = plan(),
+    rest = at(planned, 'rest'),
+    temp = (f: number) => `${Math.round(f)}°F`;
+  const done = ['rest', 'turn1', 'turn2', 'turn3', 'turn4', 'turn5', 'turn6', 'turn7'],
+    doneAt = Object.fromEntries(done.map((id, i) => [id, rest + minutes(30 * i + (i === 7 ? 20 : 0))]));
+  const r = followDough(planned, done, doneAt, 78);
+  assert.equal(at(r.steps, 'shape'), doneAt.turn7 + minutes(30), 'Turn 7 checked 20 minutes late: preshape 30 after');
+  assert.deepEqual([r.turns!.left, r.turns!.byCheck], [0, true]);
+  const note = bulkAdvice(r.shown!, clockText, { turns: r.turns, hold: holdTemperature(r.estimate!, rest), temp });
+  assert.equal(
+    note,
+    'Bulk should take about 4h 20m, ready around 18:35. That is 20 min after the original preshape, so preshape and every later step have moved later. Start checking the dough from 18:05.',
+  );
+  // Capped cool dough with every turn done is told to leave it covered, not to keep folding.
+  const cool = ['rest', ...Array.from({ length: 9 }, (_, i) => `turn${i + 1}`)],
+    coolAt = Object.fromEntries(cool.map((id, i) => [id, rest + minutes(30 * i)]));
+  const c = followDough(planned, cool, coolAt, 70);
+  assert.deepEqual([c.turns!.left, c.turns!.capped, c.turns!.byCheck], [0, true, false]);
+  assert.match(
+    bulkAdvice(c.shown!, clockText, { turns: c.turns }),
+    /later\. Leave the dough covered until it is ready\. /,
+  );
+});
+
+test('with preshape left unchecked and a later step checked, bulk is over: the note says how long it took (decision 46)', () => {
+  const planned = plan(),
+    rest = at(planned, 'rest'),
+    done = ['rest', 'turn1', 'turn2', 'turn3', 'turn4', 'turn5', 'turn6', 'turn7', 'bench1'],
+    doneAt = Object.fromEntries(done.map((id, i) => [id, rest + minutes(i === 8 ? 250 : 30 * i)]));
+  const r = followDough(planned, done, doneAt, 70);
+  assert.equal(r.bulkMinutes, 250);
+  assert.equal(r.turns, null);
+  assert.equal(bulkDoneText(r.bulkMinutes!, r.shown), 'Bulk took 4h 10m. The estimate was 5h 47m.');
+  assert.equal(at(r.steps, 'fold'), doneAt.bench1 + minutes(30), 'the later steps follow the check, not the estimate');
+});
+
+test('an add-in step after a turn that no longer fits comes with the last turn kept, not at preshape (decision 46)', () => {
+  const planned = plan('oat-porridge', { proof: 'warm' }),
+    rest = at(planned, 'rest');
+  const r = followDough(planned, ['rest'], { rest }, 100);
+  assert.deepEqual(
+    turnSteps(r.steps).map((s) => s.id),
+    ['turn1'],
+  );
+  assert.equal(at(r.steps, 'addins'), at(r.steps, 'turn1'));
+  assert.ok(at(r.steps, 'addins') < at(r.steps, 'shape'));
 });

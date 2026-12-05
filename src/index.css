@@ -767,6 +767,13 @@ h2 {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+/* On the narrowest phones a long gap such as "12h 30m" would reach past the screen's edge (decision 46). */
+@media (max-width: 383px) {
+  .step-gap {
+    padding: 2px 5px;
+    font-size: 11px;
+  }
+}
 .phase-cold .step-gap,
 .phase-oven .step-gap {
   border-color: var(--phase);
@@ -1173,7 +1180,8 @@ h2 {
   color: var(--muted-foreground);
   line-height: 1.6;
 }
-.is-done .step-details label {
+/* Only the step's own title: a field inside the step, such as the dough temperature, keeps a plain label (decision 46). */
+.is-done .step-details > label {
   text-decoration: line-through;
 }
 .bake-complete {

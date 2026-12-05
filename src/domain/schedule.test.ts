@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { recipeById, defaultSettings, type Settings } from './recipes.ts';
-import { schedule, coldProofWindow, type PlanInput, type Step } from './schedule.ts';
+import { schedule, coldProofWindow, nameColdProof, type PlanInput, type Step } from './schedule.ts';
 import { dateString } from './text.ts';
 
 // Times here are built and read in the same local zone, so these tests hold in any time zone.
@@ -566,4 +566,55 @@ test('Tartine recipes split the initial mix and the salt step between bowls, and
     );
     assert.match(find(steps, 'rest').note, /^Combine both bowls in one container\. Cover and keep/);
   }
+});
+
+test("a later batch's warm-up or take-out checked off its time moves nothing: the batch before is baking (decision 46)", () => {
+  for (const [id, change, warm] of [
+    ['tartine', { ovenCapacity: 2 }, 'warmup-2'],
+    ['house', { ovenCapacity: 1, reheat: 0 }, 'warmup-2'],
+  ] as const) {
+    const input = plan(id, { ...change }, id === 'tartine' ? { count: 4 } : { count: 3 }),
+      steps = schedule(input),
+      later = find(steps, warm);
+    assert.equal(later.movesPlan, false, id);
+    assert.equal(
+      find(steps, steps.find((s) => s.kind === 'warmup')!.id).movesPlan,
+      true,
+      `${id}: the first still moves`,
+    );
+  }
+});
+
+test("the cold proof's window ends when the loaves come out, as the live times have it (decision 46)", () => {
+  const steps = schedule(plan('house', { ovenCapacity: 2 })),
+    w = coldProofWindow(steps)!;
+  assert.equal(+w.end, +find(steps, 'warmup').at);
+  // The fridge 30 minutes late with the morning on time: the window is 30 minutes shorter.
+  const late = steps.map((s) => (s.id === 'fridge' ? { ...s, at: new Date(+s.at + 30 * 60000) } : s));
+  const lw = coldProofWindow(late)!;
+  assert.equal(+lw.end, +find(steps, 'warmup').at);
+  assert.equal(lw.minutes, w.minutes - 30);
+});
+
+test('a daytime cold proof is named for it, and its note does not say overnight; both follow the live times (decision 46)', () => {
+  const daytime = schedule(plan('house', { time: '14:00', ovenCapacity: 2 })),
+    fridge = find(daytime, 'fridge');
+  assert.equal(fridge.title, 'Cold proof (daytime)');
+  assert.match(fridge.note, /refrigerate\.( |$)/);
+  assert.doesNotMatch(fridge.note, /overnight/);
+  const night = find(schedule(plan('house', { ovenCapacity: 2 })), 'fridge');
+  assert.equal(night.title, 'Overnight cold proof');
+  assert.match(night.note, /refrigerate overnight\./);
+  // Moved back before midnight, the same step is renamed and its note says overnight again.
+  const moved = nameColdProof(daytime.map((s) => ({ ...s, at: new Date(+s.at - 40 * 60000) })));
+  assert.equal(find(moved, 'fridge').title, 'Overnight cold proof');
+  assert.match(find(moved, 'fridge').note, /refrigerate overnight\./);
+});
+
+test('a loaf count over the most, or a reheat over the most, gives no schedule at once (decision 46)', () => {
+  const t = Date.now();
+  assert.deepEqual(schedule(plan('house', {}, { count: 9_999_999 })), []);
+  assert.deepEqual(schedule(plan('house', { reheat: 30_000_000_000_000 }, { count: 4 })), []);
+  assert.ok(Date.now() - t < 500, 'returns at once');
+  assert.ok(schedule(plan('house', {}, { count: 100 })).length > 0, '100 loaves still plan');
 });

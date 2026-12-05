@@ -1,5 +1,7 @@
 import {
   MIN_AUTOLYSE,
+  MAX_LOAVES,
+  MAX_REHEAT,
   RECIPES,
   defaultSettings,
   recipeById,
@@ -26,6 +28,9 @@ export const STORAGE_V6 = 'bread-planner.v6',
 type Raw = Record<string, unknown>;
 const isObject = (x: unknown): x is Raw => !!x && typeof x === 'object';
 const isFinite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
+const MAX_CHECKS = 500,
+  EARLIEST = Date.UTC(2000, 0, 1),
+  LATEST = Date.UTC(2100, 0, 1);
 /** A real calendar date, written YYYY-MM-DD. */
 function isDate(s: unknown): s is string {
   const m = typeof s === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(s) : null;
@@ -49,7 +54,7 @@ function isTime(s: unknown): s is string {
 function setting(key: string, n: unknown, fallback: number, maxAutolyse = Infinity) {
   const min = key === 'count' || key === 'loafFlour' || key === 'weight' ? 1 : key === 'autolyse' ? MIN_AUTOLYSE : 0,
     whole = key === 'count' || key === 'autolyse',
-    max = key === 'reserve' ? 100 : key === 'autolyse' ? maxAutolyse : Infinity;
+    max = key === 'reserve' ? 100 : key === 'autolyse' ? maxAutolyse : key === 'count' ? MAX_LOAVES : Infinity;
   return isFinite(n) && n >= min && n <= max && (!whole || Number.isInteger(n)) ? n : fallback;
 }
 
@@ -194,17 +199,21 @@ function fromV6Settings(settings: unknown) {
  */
 function bakeFrom(source: Raw): Bake {
   const strings = (x: unknown) => (Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string') : []);
-  const done = strings(source.done);
+  // A plan has a few dozen steps; a damaged save's list is cut short (decision 46).
+  const done = [...new Set(strings(source.done))].slice(0, MAX_CHECKS);
+  // A time from 2000 to 2100: anything else is a damaged save, and would break the planner's date handling.
+  const when = (t: unknown): t is number => isFinite(t) && t >= EARLIEST && t <= LATEST;
   const times = isObject(source.doneAt) ? Object.entries(source.doneAt) : [];
   const temp = (t: unknown): t is number => typeof t === 'number' && inTempRange(t, 'F');
   const readings = Array.isArray(source.bulkTemps) ? source.bulkTemps : [];
   return {
     done,
-    doneAt: Object.fromEntries(times.filter((e): e is [string, number] => done.includes(e[0]) && isFinite(e[1]))),
+    doneAt: Object.fromEntries(times.filter((e): e is [string, number] => done.includes(e[0]) && when(e[1]))),
     doughTemp: temp(source.doughTemp) ? source.doughTemp : null,
     // Readings are kept in time order; two in the same minute load as the later one.
     bulkTemps: readings
-      .filter((r): r is BulkReading => isObject(r) && isFinite(r.at) && temp(r.f))
+      .filter((r): r is BulkReading => isObject(r) && when(r.at) && temp(r.f))
+      .slice(-MAX_CHECKS)
       .map((r) => ({ at: r.at, f: r.f }))
       .reduce(withReading, [] as BulkReading[]),
     added: [...new Set(strings(source.added))],
@@ -273,8 +282,13 @@ function assemble(
       typeof capacity === 'number' && Number.isInteger(capacity) && capacity > 0 ? Math.min(2, capacity) : 2,
     // One mix makes up to ("Loaves per mix" until decision 41): a whole number of 1 or more. Saves from before November 22, 2026 have none, and mix 2.
     mixCapacity:
-      typeof p.mixCapacity === 'number' && Number.isInteger(p.mixCapacity) && p.mixCapacity >= 1 ? p.mixCapacity : 2,
-    reheat: isFinite(p.reheat) && p.reheat >= 0 ? p.reheat : 30,
+      typeof p.mixCapacity === 'number' &&
+      Number.isInteger(p.mixCapacity) &&
+      p.mixCapacity >= 1 &&
+      p.mixCapacity <= MAX_LOAVES
+        ? p.mixCapacity
+        : 2,
+    reheat: isFinite(p.reheat) && p.reheat >= 0 && p.reheat <= MAX_REHEAT ? p.reheat : 30,
     tempUnit: p.tempUnit === 'C' ? 'C' : 'F',
     smallerLeaven,
     recipes,

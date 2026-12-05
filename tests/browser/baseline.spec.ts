@@ -226,9 +226,46 @@ test.describe('flows', () => {
     await page.getByLabel('Time Start leaven was done').fill('09:00');
     await expect(upNext(page)).not.toContainText('behind plan');
     expect(await aria(page)).toMatchSnapshot('flow-done-at-time.aria.yml');
+    // The date is saved when the field is left (decision 46).
     await page.getByLabel('Date Start leaven was done').fill('2026-11-20');
+    await page.getByLabel('Date Start leaven was done').press('Enter');
     await expect(upNext(page)).toContainText('Running 24h ahead of plan');
     expect(await aria(page)).toMatchSnapshot('flow-done-at-date.aria.yml');
+    await expectSameAfterReload(page);
+  });
+
+  test('A Done at date typed key by key is held until the field is left, though each key moves the step (decision 46)', async ({
+    page,
+  }) => {
+    await open(page, 'leaven-done-late');
+    const date = page.getByLabel('Date Start leaven was done');
+    // Each key typed into a date field gives a whole new date: here, a day earlier and then another. Each one would move
+    // the step to another day's group.
+    await date.fill('2026-11-20');
+    await expect(date, 'still being typed in').toBeFocused();
+    await date.fill('2026-11-19');
+    await expect(date, 'still being typed in').toBeFocused();
+    const typed = await date.inputValue();
+    expect(typed).toBe('2026-11-19');
+    await expect(upNext(page), 'nothing moves until the field is left').toContainText('Running 40 min behind plan');
+    await date.blur();
+    await expect(upNext(page), 'the new date is saved and moves the plan').toContainText('ahead of plan');
+    await expect(page.getByLabel('Date Start leaven was done')).toHaveValue(typed);
+    await expectSameAfterReload(page);
+  });
+
+  test('A decimal dough temperature typed in Up next after bulk has started is kept as typed (decision 46)', async ({
+    page,
+  }) => {
+    await open(page, 'mixed');
+    await page.getByLabel('Complete Start bulk fermentation').click();
+    const field = upNext(page).getByLabel('Dough temperature after mixing');
+    await field.pressSequentially('78.5', { delay: 20 });
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('78.5');
+    await field.blur();
+    await expect(upNext(page).getByLabel('Dough temperature now')).toBeVisible();
+    await expect(page.getByLabel('Dough temperature after mixing')).toHaveValue('78.5');
     await expectSameAfterReload(page);
   });
 
@@ -722,7 +759,7 @@ test.describe('flows', () => {
     await expect(hydration).toHaveValue('83');
     const loaves = page.getByLabel('Number of loaves');
     await loaves.fill('0');
-    await expect(page.getByText('Use a whole number ≥ 1')).toBeVisible();
+    await expect(page.getByText('Use a whole number from 1 to 100')).toBeVisible();
     await loaves.blur();
     await expect(loaves).toHaveValue('2');
     expect(await aria(page)).toMatchSnapshot('flow-hydration-83.aria.yml');
