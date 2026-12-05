@@ -291,6 +291,19 @@ test('the dough rests 30 minutes between its last turn and preshape, whatever it
       }
     }
   }
+  // An extra turn for cool dough, checked late, still gets its 30 minutes before preshape.
+  for (const [id, f, last] of [
+    ['house', 73, 9],
+    ['house', 72.5, 9],
+    ['tartine', 74, 6],
+  ] as const) {
+    const planned = plan(id),
+      start = at(planned, 'rest'),
+      ids = ['rest', ...Array.from({ length: last }, (_, i) => `turn${i + 1}`)],
+      doneAt = Object.fromEntries(ids.map((t, i) => [t, start + minutes(30 * i + (i === last ? 10 : 0))]));
+    const r = followDough(planned, ids, doneAt, f);
+    assert.equal(at(r.steps, 'shape'), doneAt[`turn${last}`] + minutes(30), `${id} ${f}°F, Turn ${last} 10 min late`);
+  }
   // Very cool dough past the two extra turns rests until the estimate itself.
   const cold = followDough(plan(), [], {}, 72),
     rest = at(plan(), 'rest');

@@ -190,8 +190,12 @@ export function followDough(
   const rest = ofKind(steps, 'bulk')!,
     begin = ofKind(base.steps, 'bulk')!.at.getTime(),
     shape = ofKind(base.steps, 'preshape')!;
+  // Extra turns for cool dough aren't in the plan, so their check-offs are read from `doneAt` directly.
+  const planIds = new Set(steps.map((s) => s.id)),
+    extraChecked = done.filter((id) => turnOf(id) > 0 && !planIds.has(id) && Number.isFinite(doneAt[id]));
   const latestChecked = Math.max(
     ...base.steps.filter((s) => s.actual && s.bulk).map((s) => s.actual!.getTime()),
+    ...extraChecked.map((id) => doneAt[id]),
     -Infinity,
   );
   const turnAt = (n: number) => begin + n * TURN_EVERY * MINUTE;
