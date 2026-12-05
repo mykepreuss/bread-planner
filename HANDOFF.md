@@ -1815,3 +1815,25 @@ Release:
 - On the live site: Preuss Country Bread shows Turn 1 to Turn 7, bulk 1:30 to preshape 5:30 PM, "Cold proof, 13h 25m" and 22 steps. No console errors.
 
 Not verified: that the reported loaf was mixed on the six-turn plan, and its dough temperature.
+
+## Thirty minutes before preshape, and fixes from a full review, December 4, 2026: released and verified live
+
+What changed (decisions 45 and 46):
+- With a dough temperature in, preshape goes to the half-hour mark nearest the estimate, so it is always 30 minutes after the last turn. The bulk note gives the timeline's own times, and a late tick moves preshape without adding a turn already due.
+- A full review in three parts (schedule and bake day, quantities, saved data and screens) found no wrong weight or plan time and a set of bake-day and screen bugs, all fixed:
+  - Bake day: a later batch's warm-up no longer moves the batch in the oven; no folding advice once the turns are done; bulk ends at a later check if preshape is skipped; the cold proof's window, name and note follow the live times; an add-in step stays with the last turn kept.
+  - Screens and saved data: the after-mixing temperature and Done at date are held while typed; "Plan the next bake" keeps a start another recipe's bake holds; leftovers from an ended plan don't carry over; another tab's changes are loaded; loaf count, mix capacity and reheat have maximums and damaged saves are bounded.
+  - Text and layout: grams grouped everywhere, "1 loaf", no 0 g stage rows, the skip dialog's text kept while closing, a smaller gap label on narrow phones, no struck-through temperature label, two stale doc lines corrected.
+- Not changed: a late Tartine "Mix dough and rest" still moves nothing (Michael to decide); a possible scroll jump on iPhone Safari is unconfirmed.
+
+Independent checks (the verifier, three passes): decision 45 failed once (late-checked extra turns), fixed; the review fixes passed all 15 items, and the one new bug found (a blank page when bulk ended before the first turn, for add-in recipes) was fixed with a test that fails without it.
+
+Evidence (this session, on `ccbfc20`): `npm test` 241 of 241; `npm run build` 0 errors, 0 warnings, 0 hints; `npx playwright test` 71 of 71; a sweep of 48,480 late check-offs finds no rest under 30 minutes.
+
+Release:
+- Pull request 67 merged as `b0a5489` on Michael's "Yes merge", after the Vercel preview passed.
+- The production deployment (Vercel inspector `EQM4KE3dPqTasmskaUgYbHBtTvj2`) completed.
+- `node scripts/verify-deployment.mjs https://bread.assemblydigital.com` passed.
+- On the live site: the loaf field's maximum is 100 (the new build), Turn 7 is 30 minutes before preshape, and with a dough temperature entered the last turn is 30 minutes before preshape and the note's "ready around" is the preshape time. No console errors.
+
+Not verified: a real iPhone (the typing fixes in Safari, and the possible scroll jump).
